@@ -41,6 +41,7 @@
     user-select: none;
     box-shadow: 0 3px 8px rgba(0,0,0,0.15);
     flex-shrink: 0;
+    overflow: hidden;
     transition: transform 0.1s;
   }
   .logo-btn:active { transform: scale(0.92); }
@@ -183,7 +184,7 @@
 <body>
 
   <header class="header">
-    <div class="logo-btn" id="secretLogo" title="My App Store" style="overflow:hidden;">
+    <div class="logo-btn" id="secretLogo" title="My App Store">
       <img id="headerLogoImg" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><path d='M48 59.49v393a14.16 14.16 0 0 0 22.1 11.73L342.4 256 70.1 47.76A14.16 14.16 0 0 0 48 59.49z' fill='%230d47a1'/><path d='M342.4 256L70.1 47.76a14.2 14.2 0 0 1 15.6-.87l302.9 167.2z' fill='%2300b0ff'/><path d='M342.4 256L85.7 465.11a14.2 14.2 0 0 1-15.6-.87z' fill='%2300c853'/><path d='M456.8 243.6L388.6 206l-46.2 50 46.2 50 68.2-37.6a14.17 14.17 0 0 0 0-24.8z' fill='%23ffab00'/></svg>" style="width:100%; height:100%; object-fit:cover;">
     </div>
     <div class="header-info">
@@ -237,6 +238,7 @@
         </div>
         <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="saveToken()">Save Token</button>
       </div>
+
       <div class="token-section">
         <div class="form-group" style="margin-bottom:8px;">
           <label>Change Store Logo (PNG/JPG)</label>
@@ -272,6 +274,10 @@
   const REPO = "My-app-store-";
   const BRANCH = "main";
   const DATA_FILE = "apps.json";
+  const LOGO_FILE = "store_logo.txt";
+
+    const API_BASE = "https://" + "api." + "github.com" + "/repos/" + OWNER + "/" + REPO + "/contents/";
+  const RAW_BASE = "https://" + "raw." + "githubusercontent.com" + "/" + OWNER + "/" + REPO + "/" + BRANCH + "/";
 
   const ALLOWED_PHONE = "8009611866";
   const ALLOWED_PIN = "1981";
@@ -330,10 +336,64 @@
     el.textContent = msg;
   }
 
+  async function loadStoreLogo() {
+    try {
+      const res = await fetch(RAW_BASE + LOGO_FILE + "?t=" + Date.now());
+      if (res.ok) {
+        const base64Logo = await res.text();
+        if (base64Logo.startsWith("data:image")) {
+          document.getElementById("headerLogoImg").src = base64Logo;
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function uploadStoreLogo() {
+    const token = localStorage.getItem("gh_store_token");
+    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
+
+    const file = document.getElementById("logoFileInput").files[0];
+    if (!file) return setStatus("Please select a logo image first.", "var(--danger)");
+
+    setStatus("Updating Store Logo... Please wait.");
+    try {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const fullDataUrl = reader.result;
+        document.getElementById("headerLogoImg").src = fullDataUrl;
+
+        let sha = null;
+        const checkRes = await fetch(API_BASE + LOGO_FILE + "?ref=" + BRANCH, {
+          headers: { "Authorization": "token " + token }
+        });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          sha = existing.sha;
+        }
+
+        const encoded = btoa(unescape(encodeURIComponent(fullDataUrl)));
+        const body = { message: "Update Store Logo", content: encoded, branch: BRANCH };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(API_BASE + LOGO_FILE, {
+          method: "PUT",
+          headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) throw new Error("Logo upload failed.");
+        document.getElementById("logoFileInput").value = "";
+        setStatus("Store Logo updated for all users!", "var(--green)");
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      setStatus("Logo Error: " + err.message, "var(--danger)");
+    }
+  }
+
   async function loadApps() {
     try {
-      const url = `https://githubusercontent.com{OWNER}/${REPO}/${BRANCH}/${DATA_FILE}?t=${Date.now()}`;
-      const res = await fetch(url);
+      const res = await fetch(RAW_BASE + DATA_FILE + "?t=" + Date.now());
       if (res.ok) {
         appsData = await res.json();
       } else {
@@ -417,18 +477,18 @@
 
     try {
       const base64Content = await fileToBase64(file);
-      const safeFileName = `apks/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const safeFileName = "apks/" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + " MB";
 
       setStatus("Uploading APK to Store...");
-      const apkRes = await fetch(`https://github.com{OWNER}/${REPO}/contents/${safeFileName}`, {
+      const apkRes = await fetch(API_BASE + safeFileName, {
         method: "PUT",
         headers: {
-          "Authorization": `token ${token}`,
+          "Authorization": "token " + token,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: `Add APK: ${appName}`,
+          message: "Add APK: " + appName,
           content: base64Content,
           branch: BRANCH
         })
@@ -439,7 +499,7 @@
         throw new Error(errData.message || "APK upload failed.");
       }
 
-      const downloadUrl = `https://githubusercontent.com{OWNER}/${REPO}/${BRANCH}/${safeFileName}`;
+      const downloadUrl = RAW_BASE + safeFileName;
 
       appsData.unshift({
         id: Date.now(),
@@ -451,7 +511,7 @@
       });
 
       setStatus("Updating App Store list...");
-      await saveAppsJson(token, `Publish ${appName}`);
+      await saveAppsJson(token, "Publish " + appName);
 
       document.getElementById("newAppName").value = "";
       fileInput.value = "";
@@ -470,24 +530,24 @@
     if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
 
     const app = appsData[index];
-    if (!confirm(`Delete "${app.name}" from My App Store?`)) return;
+    if (!confirm("Delete " + app.name + " from My App Store?")) return;
 
     setStatus("Deleting app... Please wait.");
     try {
       if (app.repoPath) {
-        const getFile = await fetch(`https://github.com{OWNER}/${REPO}/contents/${app.repoPath}?ref=${BRANCH}`, {
-          headers: { "Authorization": `token ${token}` }
+        const getFile = await fetch(API_BASE + app.repoPath + "?ref=" + BRANCH, {
+          headers: { "Authorization": "token " + token }
         });
         if (getFile.ok) {
           const fileData = await getFile.json();
-          await fetch(`https://github.com{OWNER}/${REPO}/contents/${app.repoPath}`, {
+          await fetch(API_BASE + app.repoPath, {
             method: "DELETE",
             headers: {
-              "Authorization": `token ${token}`,
+              "Authorization": "token " + token,
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
-              message: `Delete APK: ${app.name}`,
+              message: "Delete APK: " + app.name,
               sha: fileData.sha,
               branch: BRANCH
             })
@@ -496,7 +556,7 @@
       }
 
       appsData.splice(index, 1);
-      await saveAppsJson(token, `Remove ${app.name}`);
+      await saveAppsJson(token, "Remove " + app.name);
       renderAdminList();
       renderApps();
       setStatus("App deleted successfully.", "var(--green)");
@@ -507,7 +567,7 @@
 
   async function saveAppsJson(token, commitMsg) {
     let sha = null;
-    const checkRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + DATA_FILE + "?ref=" + BRANCH, {
+    const checkRes = await fetch(API_BASE + DATA_FILE + "?ref=" + BRANCH, {
       headers: { "Authorization": "token " + token }
     });
     if (checkRes.ok) {
@@ -525,7 +585,7 @@
     };
     if (sha) body.sha = sha;
 
-    const putRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + DATA_FILE, {
+    const putRes = await fetch(API_BASE + DATA_FILE, {
       method: "PUT",
       headers: {
         "Authorization": "token " + token,
@@ -555,63 +615,6 @@
     return String(str).replace(/[&<>"']/g, m => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[m]));
-  }
-  const LOGO_FILE = "store_logo.txt";
-
-  async function loadStoreLogo() {
-    try {
-      const url = "https://githubusercontent.com" + OWNER + "/" + REPO + "/" + BRANCH + "/" + LOGO_FILE + "?t=" + Date.now();
-      const res = await fetch(url);
-      if (res.ok) {
-        const base64Logo = await res.text();
-        if (base64Logo.startsWith("data:image")) {
-          document.getElementById("headerLogoImg").src = base64Logo;
-        }
-      }
-    } catch (e) {}
-  }
-
-  async function uploadStoreLogo() {
-    const token = localStorage.getItem("gh_store_token");
-    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
-
-    const file = document.getElementById("logoFileInput").files[0];
-    if (!file) return setStatus("Please select a logo image first.", "var(--danger)");
-
-    setStatus("Updating Store Logo... Please wait.");
-    try {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const fullDataUrl = reader.result;
-        document.getElementById("headerLogoImg").src = fullDataUrl;
-
-        let sha = null;
-        const checkRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + LOGO_FILE + "?ref=" + BRANCH, {
-          headers: { "Authorization": "token " + token }
-        });
-        if (checkRes.ok) {
-          const existing = await checkRes.json();
-          sha = existing.sha;
-        }
-
-        const encoded = btoa(unescape(encodeURIComponent(fullDataUrl)));
-        const body = { message: "Update Store Logo", content: encoded, branch: BRANCH };
-        if (sha) body.sha = sha;
-
-        const putRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + LOGO_FILE, {
-          method: "PUT",
-          headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        });
-
-        if (!putRes.ok) throw new Error("Logo upload failed.");
-        document.getElementById("logoFileInput").value = "";
-        setStatus("Store Logo updated for all users!", "var(--green)");
-      };
-      reader.readAsDataURL(file);
-    } catch (err) {
-      setStatus("Logo Error: " + err.message, "var(--danger)");
-    }
   }
 
   loadStoreLogo();
