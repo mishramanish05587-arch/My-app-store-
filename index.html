@@ -348,7 +348,7 @@
     } catch (e) {}
   }
 
-  async function uploadStoreLogo() {
+    async function uploadStoreLogo() {
     const token = localStorage.getItem("gh_store_token");
     if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
 
@@ -356,40 +356,43 @@
     if (!file) return setStatus("Please select a logo image first.", "var(--danger)");
 
     setStatus("Updating Store Logo... Please wait.");
-    try {
-      const reader = new FileReader();
-      reader.onload = async () => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
         const fullDataUrl = reader.result;
         document.getElementById("headerLogoImg").src = fullDataUrl;
 
+        const apiUrl = "https://github.com";
         let sha = null;
-        const checkRes = await fetch(API_BASE + LOGO_FILE + "?ref=" + BRANCH, {
-          headers: { "Authorization": "token " + token }
+        const checkRes = await fetch(apiUrl + "?ref=main", {
+          headers: { "Authorization": "Bearer " + token }
         });
         if (checkRes.ok) {
           const existing = await checkRes.json();
           sha = existing.sha;
         }
 
-        const encoded = btoa(unescape(encodeURIComponent(fullDataUrl)));
-        const body = { message: "Update Store Logo", content: encoded, branch: BRANCH };
+        const encoded = btoa(fullDataUrl);
+        const body = { message: "Update Store Logo", content: encoded, branch: "main" };
         if (sha) body.sha = sha;
 
-        const putRes = await fetch(API_BASE + LOGO_FILE, {
+        const putRes = await fetch(apiUrl, {
           method: "PUT",
-          headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
           body: JSON.stringify(body)
         });
 
-        if (!putRes.ok) throw new Error("Logo upload failed.");
+        if (!putRes.ok) {
+          const err = await putRes.json();
+          throw new Error(err.message || "Logo upload failed");
+        }
         document.getElementById("logoFileInput").value = "";
         setStatus("Store Logo updated for all users!", "var(--green)");
-      };
-      reader.readAsDataURL(file);
-    } catch (err) {
-      setStatus("Logo Error: " + err.message, "var(--danger)");
-    }
-  }
+      } catch (err) {
+        setStatus("Logo Error: " + err.message, "var(--danger)");
+      }
+    };
+    reader.readAsDataURL(file);
 
   async function loadApps() {
     try {
