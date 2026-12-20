@@ -117,6 +117,89 @@
 <script>
 let apps = JSON.parse(localStorage.getItem('myAppStoreData')) || [];
 let tempFiles = [];
+const GH_USER = "mishramanish05587-arch";
+const GH_REPO = "My-app-store-";
+const GH_FILE = "data.json";
+
+const origSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(key, val) {
+  origSetItem(key, val);
+  if (key === 'myAppStoreData') pushToGitHub(val);
+};
+
+function toBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+async function loadFromGitHub() {
+  try {
+    const rawUrl = ["https://", "raw.", "githubusercontent", ".com/", GH_USER, "/", GH_REPO, "/main/", GH_FILE, "?t=", Date.now()].join("");
+    const res = await fetch(rawUrl);
+    if (res.ok) {
+      const cloudApps = await res.json();
+      if (Array.isArray(cloudApps) && cloudApps.length > 0) {
+        apps = cloudApps;
+        origSetItem('myAppStoreData', JSON.stringify(apps));
+        if (typeof renderApps === 'function') renderApps();
+      }
+    }
+  } catch (e) {}
+}
+
+async function pushToGitHub(jsonStr) {
+  let token = localStorage.getItem('gh_sync_token');
+  if (!token) {
+    token = prompt("GitHub Auto-Sync के लिए अपना Token (ghp_...) यहाँ पेस्ट करें:");
+    if (!token) return;
+    origSetItem('gh_sync_token', token.trim());
+  }
+  const apiUrl = ["https://", "api.", "github", ".com/repos/", GH_USER, "/", GH_REPO, "/contents/", GH_FILE].join("");
+  try {
+    let sha = "";
+    const getRes = await fetch(apiUrl, { headers: { Authorization: "Bearer " + token.trim() } });
+    if (getRes.ok) {
+      const fileData = await getRes.json();
+      sha = fileData.sha;
+    }
+    const body = { message: "Update apps", content: toBase64(jsonStr) };
+    if (sha) body.sha = sha;
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!putRes.ok) {
+      localStorage.removeItem('gh_sync_token');
+      alert("❌ Token गलत है या Permission नहीं है। कृपया सही Token दोबारा डालें।");
+    } else {
+      alert("✅ डेटा GitHub पर सफलतापूर्वक सिंक हो गया!");
+    }
+  } catch (e) {
+    alert("❌ इंटरनेट या नेटवर्क की समस्या के कारण सिंक नहीं हो पाया।");
+  }
+}
+
+function initGitHubSync() {
+  const hdr = document.querySelector('header div');
+  if (hdr && !document.getElementById('ghSyncBtn')) {
+    const btn = document.createElement('button');
+    btn.id = 'ghSyncBtn';
+    btn.className = 'btn-sm';
+    btn.innerHTML = '☁️ Sync';
+    btn.onclick = () => {
+      localStorage.removeItem('gh_sync_token');
+      pushToGitHub(JSON.stringify(apps));
+    };
+    hdr.appendChild(btn);
+  }
+  loadFromGitHub();
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', initGitHubSync);
+} else {
+  initGitHubSync();
+}
 
 function renderApps() {
     const grid = document.getElementById('appGrid');
