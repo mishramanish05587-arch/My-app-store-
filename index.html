@@ -5,26 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>My App Store</title>
 <style>
-  :root {
-    --primary: #0b57d0;
-    --green: #01875f;
-    --green-hover: #056b4d;
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --text: #1f1f1f;
-    --muted: #5f6368;
-    --danger: #d93025;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 40px; -webkit-tap-highlight-color: transparent; }
-
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: #f4f6f9; color: #1f1f1f; padding-bottom: 40px; }
   .header {
     background: linear-gradient(135deg, #ffca28 0%, #ffab00 100%);
     padding: 15px 18px;
     display: flex;
     align-items: center;
     gap: 14px;
-    box-shadow: 0 3px 10px rgba(255, 171, 0, 0.3);
+    box-shadow: 0 3px 10px rgba(255,171,0,0.3);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -38,81 +27,64 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    user-select: none;
     box-shadow: 0 3px 8px rgba(0,0,0,0.15);
     flex-shrink: 0;
     overflow: hidden;
-    transition: transform 0.1s;
   }
-  .logo-btn:active { transform: scale(0.92); }
-  .header-info h1 { font-size: 21px; font-weight: 800; color: #1a1a1a; line-height: 1.2; }
-  .header-info p { font-size: 12px; color: #333333; font-weight: 600; margin-top: 2px; }
-
+  .header-info h1 { font-size: 21px; font-weight: 800; color: #1a1a1a; }
+  .header-info p { font-size: 12px; color: #333; font-weight: 600; margin-top: 2px; }
   .container { max-width: 600px; margin: 0 auto; padding: 16px; }
   .search-box {
-    background: #ffffff;
+    background: #fff;
     border-radius: 28px;
     padding: 12px 18px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     margin-bottom: 18px;
     border: 1px solid #e0e3e7;
   }
-  .search-box input { border: none; outline: none; width: 100%; font-size: 15px; color: var(--text); background: transparent; }
-
+  .search-box input { border: none; outline: none; width: 100%; font-size: 15px; }
   .app-list { display: flex; flex-direction: column; gap: 14px; }
   .app-card {
-    background: var(--card);
+    background: #fff;
     border-radius: 16px;
     padding: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    border: 1px solid #eceff3;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   }
-  .app-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .app-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .app-icon {
-    width: 52px;
-    height: 52px;
+    width: 50px;
+    height: 50px;
     border-radius: 14px;
-    background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
+    background: #e8f0fe;
+    color: #0b57d0;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
     flex-shrink: 0;
-    color: var(--primary);
   }
-  .app-meta { min-width: 0; }
-  .app-name { font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .app-details { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .app-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-details { font-size: 12px; color: #5f6368; margin-top: 3px; }
   .download-btn {
-    background: var(--green);
-    color: #ffffff;
-    border: none;
+    background: #01875f;
+    color: #fff;
     padding: 10px 18px;
     border-radius: 22px;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     flex-shrink: 0;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(1,135,95,0.25);
   }
-  .download-btn:active { background: var(--green-hover); transform: scale(0.97); }
-  .empty-state { text-align: center; padding: 50px 20px; color: var(--muted); font-size: 15px; }
-
+  .empty-state { text-align: center; padding: 50px 20px; color: #5f6368; }
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.55);
+    background: rgba(0,0,0,0.6);
     z-index: 200;
     align-items: center;
     justify-content: center;
@@ -120,72 +92,37 @@
   }
   .modal-backdrop.active { display: flex; }
   .modal {
-    background: #ffffff;
+    background: #fff;
     width: 100%;
-    max-width: 440px;
+    max-width: 420px;
     border-radius: 20px;
-    padding: 22px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    padding: 20px;
     max-height: 90vh;
     overflow-y: auto;
   }
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #eee;
-  }
-  .modal-header h2 { font-size: 18px; font-weight: 700; }
-  .close-btn { background: #f1f3f4; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--text); }
-  .form-group { margin-bottom: 14px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #3c4043; }
-  .form-group input[type="text"],
-  .form-group input[type="tel"],
-  .form-group input[type="password"] {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1px solid #dadce0;
-    border-radius: 10px;
-    font-size: 15px;
-    outline: none;
-  }
-  .form-group input:focus { border-color: var(--primary); }
-  .file-box { border: 2px dashed #c4c7c5; border-radius: 12px; padding: 14px; text-align: center; background: #f8fafd; }
-  .btn-primary {
-    width: 100%;
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    padding: 13px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 6px;
-  }
-  .btn-primary:disabled { background: #9aa0a6; cursor: not-allowed; }
-  .btn-danger-sm { background: #fce8e6; color: var(--danger); border: none; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .admin-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 12px;
-    background: #f8f9fa;
-    border-radius: 10px;
-    margin-bottom: 8px;
-    border: 1px solid #e8eaed;
-  }
-  .status-msg { font-size: 13px; margin-top: 10px; text-align: center; font-weight: 600; }
-  .token-section { background: #f1f3f4; padding: 12px; border-radius: 12px; margin-bottom: 16px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+  .close-btn { background: #f1f3f4; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #dadce0; border-radius: 10px; font-size: 14px; }
+  .btn-primary { width: 100%; background: #0b57d0; color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 600; margin-top: 6px; }
+  .btn-primary:disabled { background: #9aa0a6; }
+  .btn-danger { background: #fce8e6; color: #d93025; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 600; }
+  .box { background: #f1f3f4; padding: 12px; border-radius: 12px; margin-bottom: 14px; }
+  .admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 10px; margin-bottom: 8px; }
+  .status-msg { font-size: 13px; margin-top: 10px; text-align: center; font-weight: 700; }
 </style>
 </head>
 <body>
-
   <header class="header">
-    <div class="logo-btn" id="secretLogo" title="My App Store">
-      <img id="headerLogoImg" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><path d='M48 59.49v393a14.16 14.16 0 0 0 22.1 11.73L342.4 256 70.1 47.76A14.16 14.16 0 0 0 48 59.49z' fill='%230d47a1'/><path d='M342.4 256L70.1 47.76a14.2 14.2 0 0 1 15.6-.87l302.9 167.2z' fill='%2300b0ff'/><path d='M342.4 256L85.7 465.11a14.2 14.2 0 0 1-15.6-.87z' fill='%2300c853'/><path d='M456.8 243.6L388.6 206l-46.2 50 46.2 50 68.2-37.6a14.17 14.17 0 0 0 0-24.8z' fill='%23ffab00'/></svg>" style="width:100%; height:100%; object-fit:cover;">
+    <div class="logo-btn" id="secretLogo">
+      <svg id="defaultSvg" width="30" height="30" viewBox="0 0 24 24">
+        <path fill="#0d47a1" d="M3 20.5v-17c0-.83.94-1.3 1.6-.8l14 8.5c.6.37.6 1.23 0 1.6l-14 8.5c-.66.5-1.6.03-1.6-.8z"/>
+        <path fill="#00c853" d="M3 20.5l10.5-8.5L16.5 14 4.6 21.3c-.66.5-1.6.03-1.6-.8z"/>
+        <path fill="#00b0ff" d="M3 3.5l10.5 8.5L16.5 10 4.6 2.7C3.94 2.2 3 2.67 3 3.5z"/>
+        <path fill="#ffab00" d="M18.6 11.2L16.5 10l-3 2 3 2 2.1-1.2c.6-.37.6-1.23 0-1.6z"/>
+      </svg>
+      <img id="headerLogoImg" style="display:none; width:100%; height:100%; object-fit:cover;">
     </div>
     <div class="header-info">
       <h1>My App Store</h1>
@@ -195,77 +132,44 @@
 
   <main class="container">
     <div class="search-box">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
       <input type="text" id="searchInput" placeholder="Search apps..." oninput="renderApps()">
     </div>
-    <div id="appList" class="app-list">
-      <div class="empty-state">Loading apps...</div>
-    </div>
+    <div id="appList" class="app-list"><div class="empty-state">Loading apps...</div></div>
   </main>
 
   <div class="modal-backdrop" id="loginModal">
     <div class="modal">
-      <div class="modal-header">
-        <h2>Admin Verification</h2>
-        <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
-      </div>
-      <div class="form-group">
-        <label>Mobile Number</label>
-        <input type="tel" id="adminPhone" placeholder="Enter registered mobile number" maxlength="10">
-      </div>
-      <div class="form-group">
-        <label>Security PIN</label>
-        <input type="password" id="adminPin" placeholder="Enter PIN" maxlength="6" inputmode="numeric">
-      </div>
+      <div class="modal-header"><h3>Admin Login</h3><button class="close-btn" onclick="closeModal('loginModal')">&times;</button></div>
+      <div class="form-group"><label>Mobile Number</label><input type="tel" id="adminPhone" maxlength="10"></div>
+      <div class="form-group"><label>Security PIN</label><input type="password" id="adminPin" maxlength="6" inputmode="numeric"></div>
       <button class="btn-primary" onclick="verifyAdmin()">Open Admin Panel</button>
-      <div id="loginError" class="status-msg" style="color: var(--danger);"></div>
+      <div id="loginError" class="status-msg" style="color:#d93025;"></div>
     </div>
   </div>
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
-      <div class="modal-header">
-        <h2>Admin Panel</h2>
-        <button class="close-btn" onclick="logoutAdmin()">&times;</button>
-      </div>
+      <div class="modal-header"><h3>Admin Panel</h3><button class="close-btn" onclick="logoutAdmin()">&times;</button></div>
 
-      <div class="token-section" id="tokenBox">
-        <div class="form-group" style="margin-bottom:8px;">
-          <label>GitHub Token (Saved locally on your phone)</label>
-          <input type="password" id="ghTokenInput" placeholder="Paste ghp_... token here">
-        </div>
+      <div class="box">
+        <div class="form-group"><label>GitHub Token (Saved on phone)</label><input type="password" id="ghTokenInput" placeholder="Paste ghp_... token"></div>
         <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="saveToken()">Save Token</button>
       </div>
 
-      <div class="token-section">
-        <div class="form-group" style="margin-bottom:8px;">
-          <label>Change Store Logo (PNG/JPG)</label>
-          <input type="file" id="logoFileInput" accept="image/png, image/jpeg">
-        </div>
-        <button class="btn-primary" style="padding:9px; font-size:13px; background:var(--green);" onclick="uploadStoreLogo()">Update Store Logo</button>
+      <div class="box">
+        <div class="form-group"><label>Change Store Logo (PNG/JPG)</label><input type="file" id="logoFileInput" accept="image/png, image/jpeg"></div>
+        <button class="btn-primary" style="padding:9px; font-size:13px; background:#01875f;" onclick="uploadStoreLogo()">Update Store Logo</button>
       </div>
 
-      <div class="form-group">
-        <label>App Name *</label>
-        <input type="text" id="newAppName" placeholder="e.g. Budget App">
-      </div>
-      <div class="form-group">
-        <label>Select APK File (.apk) *</label>
-        <div class="file-box">
-          <input type="file" id="apkFileInput" accept=".apk,application/vnd.android.package-archive">
-        </div>
-      </div>
+      <div class="form-group"><label>App Name *</label><input type="text" id="newAppName" placeholder="e.g. Mazdoor Saathi"></div>
+      <div class="form-group"><label>Select APK File (.apk) *</label><input type="file" id="apkFileInput" accept=".apk"></div>
       <button class="btn-primary" id="uploadBtn" onclick="uploadApk()">Upload & Publish APK</button>
       <div id="adminStatus" class="status-msg"></div>
 
-      <div style="margin-top: 22px;">
-        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:10px; color:#3c4043;">Published Apps</label>
+      <div style="margin-top:18px;">
+        <label style="font-size:13px; font-weight:700; display:block; margin-bottom:8px;">Published Apps</label>
         <div id="adminAppList"></div>
       </div>
-
-      <button class="btn-primary" style="background:#5f6368; margin-top:16px;" onclick="logoutAdmin()">Exit Admin Panel</button>
+      <button class="btn-primary" style="background:#5f6368; margin-top:14px;" onclick="logoutAdmin()">Exit Admin Panel</button>
     </div>
   </div>
 
@@ -276,8 +180,8 @@
   const DATA_FILE = "apps.json";
   const LOGO_FILE = "store_logo.txt";
 
-    const API_BASE = "https://" + "api." + "github.com" + "/repos/" + OWNER + "/" + REPO + "/contents/";
-  const RAW_BASE = "https://" + "raw." + "githubusercontent.com" + "/" + OWNER + "/" + REPO + "/" + BRANCH + "/";
+  const API_URL = "https://github.com" + OWNER + "/" + REPO + "/contents/";
+  const RAW_URL = "https://githubusercontent.com" + OWNER + "/" + REPO + "/" + BRANCH + "/";
 
   const ALLOWED_PHONE = "8009611866";
   const ALLOWED_PIN = "1981";
@@ -308,8 +212,7 @@
     const pin = document.getElementById("adminPin").value.trim();
     if (phone === ALLOWED_PHONE && pin === ALLOWED_PIN) {
       closeModal("loginModal");
-      const savedToken = localStorage.getItem("gh_store_token") || "";
-      document.getElementById("ghTokenInput").value = savedToken;
+      document.getElementById("ghTokenInput").value = localStorage.getItem("gh_store_token") || "";
       document.getElementById("adminStatus").textContent = "";
       renderAdminList();
       openModal("adminModal");
@@ -325,83 +228,78 @@
 
   function saveToken() {
     const t = document.getElementById("ghTokenInput").value.trim();
-    if (!t) return alert("Please enter a valid GitHub token.");
+    if (!t) return alert("Enter GitHub token");
     localStorage.setItem("gh_store_token", t);
-    setStatus("Token saved safely on this device.", "var(--green)");
+    setStatus("Token saved safely!", "#01875f");
   }
 
-  function setStatus(msg, color = "var(--primary)") {
+  function setStatus(msg, color = "#0b57d0") {
     const el = document.getElementById("adminStatus");
     el.style.color = color;
     el.textContent = msg;
   }
 
+  function showCustomLogo(src) {
+    document.getElementById("defaultSvg").style.display = "none";
+    const img = document.getElementById("headerLogoImg");
+    img.src = src;
+    img.style.display = "block";
+  }
+
   async function loadStoreLogo() {
     try {
-      const res = await fetch(RAW_BASE + LOGO_FILE + "?t=" + Date.now());
+      const res = await fetch(RAW_URL + LOGO_FILE + "?t=" + Date.now());
       if (res.ok) {
-        const base64Logo = await res.text();
-        if (base64Logo.startsWith("data:image")) {
-          document.getElementById("headerLogoImg").src = base64Logo;
-        }
+        const dataUrl = await res.text();
+        if (dataUrl.startsWith("data:image")) showCustomLogo(dataUrl);
       }
     } catch (e) {}
   }
 
-    async function uploadStoreLogo() {
+  function uploadStoreLogo() {
     const token = localStorage.getItem("gh_store_token");
-    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
-
+    if (!token) return setStatus("Save GitHub Token first.", "#d93025");
     const file = document.getElementById("logoFileInput").files[0];
-    if (!file) return setStatus("Please select a logo image first.", "var(--danger)");
+    if (!file) return setStatus("Select a logo image first.", "#d93025");
 
-    setStatus("Updating Store Logo... Please wait.");
+    setStatus("Uploading logo...");
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        const fullDataUrl = reader.result;
-        document.getElementById("headerLogoImg").src = fullDataUrl;
+        const dataUrl = reader.result;
+        showCustomLogo(dataUrl);
 
-        const apiUrl = "https://github.com";
         let sha = null;
-        const checkRes = await fetch(apiUrl + "?ref=main", {
-          headers: { "Authorization": "Bearer " + token }
+        const check = await fetch(API_URL + LOGO_FILE + "?ref=" + BRANCH, {
+          headers: { "Authorization": "token " + token }
         });
-        if (checkRes.ok) {
-          const existing = await checkRes.json();
-          sha = existing.sha;
+        if (check.ok) {
+          const j = await check.json();
+          sha = j.sha;
         }
 
-        const encoded = btoa(fullDataUrl);
-        const body = { message: "Update Store Logo", content: encoded, branch: "main" };
+        const body = { message: "Update logo", content: btoa(dataUrl), branch: BRANCH };
         if (sha) body.sha = sha;
 
-        const putRes = await fetch(apiUrl, {
+        const put = await fetch(API_URL + LOGO_FILE, {
           method: "PUT",
-          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+          headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
           body: JSON.stringify(body)
         });
-
-        if (!putRes.ok) {
-          const err = await putRes.json();
-          throw new Error(err.message || "Logo upload failed");
-        }
+        if (!put.ok) throw new Error("Logo upload failed");
         document.getElementById("logoFileInput").value = "";
-        setStatus("Store Logo updated for all users!", "var(--green)");
+        setStatus("Logo updated for all users!", "#01875f");
       } catch (err) {
-        setStatus("Logo Error: " + err.message, "var(--danger)");
+        setStatus("Error: " + err.message, "#d93025");
       }
     };
     reader.readAsDataURL(file);
+  }
 
   async function loadApps() {
     try {
-      const res = await fetch(RAW_BASE + DATA_FILE + "?t=" + Date.now());
-      if (res.ok) {
-        appsData = await res.json();
-      } else {
-        appsData = [];
-      }
+      const res = await fetch(RAW_URL + DATA_FILE + "?t=" + Date.now());
+      appsData = res.ok ? await res.json() : [];
     } catch (e) {
       appsData = [];
     }
@@ -410,214 +308,162 @@
 
   function renderApps() {
     const listEl = document.getElementById("appList");
-    const query = document.getElementById("searchInput").value.toLowerCase().trim();
-    const filtered = appsData.filter(app => app.name.toLowerCase().includes(query));
+    const q = document.getElementById("searchInput").value.toLowerCase().trim();
+    const filtered = appsData.filter(a => a.name.toLowerCase().includes(q));
 
     if (filtered.length === 0) {
       listEl.innerHTML = `<div class="empty-state">No apps available yet.</div>`;
       return;
     }
 
-    listEl.innerHTML = filtered.map(app => `
+    listEl.innerHTML = filtered.map(a => `
       <div class="app-card">
         <div class="app-left">
-          <div class="app-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.8 10.85 3.5 12.62 3.5 14.5h17c0-1.88-1.3-3.65-2.9-5.02zM9 12.25c-.41 0-.75-.34-.75-.75s.34-.75.75-.75.75.34.75.75-.34.75-.75.75zm6 0c-.41 0-.75-.34-.75-.75s.34-.75.75-.75.75.34.75.75-.34.75-.75.75z"/>
-            </svg>
-          </div>
-          <div class="app-meta">
-            <div class="app-name">${escapeHtml(app.name)}</div>
-            <div class="app-details">Android APK &bull; ${escapeHtml(app.size || "Ready")}</div>
+          <div class="app-icon">${escapeHtml(a.name.charAt(0).toUpperCase())}</div>
+          <div>
+            <div class="app-name">${escapeHtml(a.name)}</div>
+            <div class="app-details">Android APK &bull; ${escapeHtml(a.size || "")}</div>
           </div>
         </div>
-        <a class="download-btn" href="${app.downloadUrl}" download="${escapeHtml(app.fileName)}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Download
-        </a>
+        <a class="download-btn" href="${a.downloadUrl}" download="${escapeHtml(a.fileName)}">Download</a>
       </div>
     `).join("");
   }
 
   function renderAdminList() {
-    const container = document.getElementById("adminAppList");
+    const c = document.getElementById("adminAppList");
     if (appsData.length === 0) {
-      container.innerHTML = `<div style="font-size:13px; color:var(--muted);">No apps uploaded yet.</div>`;
+      c.innerHTML = `<div style="font-size:13px; color:#5f6368;">No apps uploaded yet.</div>`;
       return;
     }
-    container.innerHTML = appsData.map((app, index) => `
+    c.innerHTML = appsData.map((a, i) => `
       <div class="admin-item">
         <div>
-          <div style="font-weight:600; font-size:14px;">${escapeHtml(app.name)}</div>
-          <div style="font-size:11px; color:var(--muted);">${escapeHtml(app.size || "")}</div>
+          <div style="font-weight:700; font-size:14px;">${escapeHtml(a.name)}</div>
+          <div style="font-size:11px; color:#5f6368;">${escapeHtml(a.size || "")}</div>
         </div>
-        <button class="btn-danger-sm" onclick="deleteApp(${index})">Delete</button>
+        <button class="btn-danger" onclick="deleteApp(${i})">Delete</button>
       </div>
     `).join("");
   }
 
   async function uploadApk() {
     const token = localStorage.getItem("gh_store_token");
-    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
+    if (!token) return setStatus("Save GitHub Token first.", "#d93025");
 
     const appName = document.getElementById("newAppName").value.trim();
-    const fileInput = document.getElementById("apkFileInput");
-    const file = fileInput.files[0];
-
-    if (!appName) return setStatus("Please enter the App Name.", "var(--danger)");
-    if (!file) return setStatus("Please select an APK file.", "var(--danger)");
-    if (file.size > 24 * 1024 * 1024) {
-      return setStatus("File is larger than 24 MB. Please use a smaller APK.", "var(--danger)");
-    }
+    const file = document.getElementById("apkFileInput").files[0];
+    if (!appName) return setStatus("Enter App Name.", "#d93025");
+    if (!file) return setStatus("Select an APK file.", "#d93025");
 
     const btn = document.getElementById("uploadBtn");
     btn.disabled = true;
-    setStatus("Reading APK file... Please wait.");
+    setStatus("Reading APK... Please wait.");
 
     try {
-      const base64Content = await fileToBase64(file);
-      const safeFileName = "apks/" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const base64 = await fileToBase64(file);
+      const safeName = "apks/" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + " MB";
 
-      setStatus("Uploading APK to Store...");
-      const apkRes = await fetch(API_BASE + safeFileName, {
+      setStatus("Uploading 6.75 MB APK to GitHub...");
+      const put = await fetch(API_URL + safeName, {
         method: "PUT",
-        headers: {
-          "Authorization": "token " + token,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: "Add APK: " + appName,
-          content: base64Content,
-          branch: BRANCH
-        })
+        headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Add " + appName, content: base64, branch: BRANCH })
       });
 
-      if (!apkRes.ok) {
-        const errData = await apkRes.json();
-        throw new Error(errData.message || "APK upload failed.");
+      if (!put.ok) {
+        const e = await put.json();
+        throw new Error(e.message || "Upload failed");
       }
-
-      const downloadUrl = RAW_BASE + safeFileName;
 
       appsData.unshift({
         id: Date.now(),
         name: appName,
         fileName: file.name,
-        repoPath: safeFileName,
+        repoPath: safeName,
         size: sizeMB,
-        downloadUrl: downloadUrl
+        downloadUrl: RAW_URL + safeName
       });
 
-      setStatus("Updating App Store list...");
-      await saveAppsJson(token, "Publish " + appName);
+      setStatus("Saving to store list...");
+      await saveJson(token, "Publish " + appName);
 
       document.getElementById("newAppName").value = "";
-      fileInput.value = "";
+      document.getElementById("apkFileInput").value = "";
       renderAdminList();
       renderApps();
-      setStatus("App published successfully!", "var(--green)");
+      setStatus("App published successfully!", "#01875f");
     } catch (err) {
-      setStatus("Error: " + err.message, "var(--danger)");
+      setStatus("Error: " + err.message, "#d93025");
     } finally {
       btn.disabled = false;
     }
   }
 
-  async function deleteApp(index) {
+  async function deleteApp(idx) {
     const token = localStorage.getItem("gh_store_token");
-    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
+    if (!token) return setStatus("Save GitHub Token first.", "#d93025");
+    const app = appsData[idx];
+    if (!confirm("Delete " + app.name + "?")) return;
 
-    const app = appsData[index];
-    if (!confirm("Delete " + app.name + " from My App Store?")) return;
-
-    setStatus("Deleting app... Please wait.");
+    setStatus("Deleting...");
     try {
       if (app.repoPath) {
-        const getFile = await fetch(API_BASE + app.repoPath + "?ref=" + BRANCH, {
+        const get = await fetch(API_URL + app.repoPath + "?ref=" + BRANCH, {
           headers: { "Authorization": "token " + token }
         });
-        if (getFile.ok) {
-          const fileData = await getFile.json();
-          await fetch(API_BASE + app.repoPath, {
+        if (get.ok) {
+          const j = await get.json();
+          await fetch(API_URL + app.repoPath, {
             method: "DELETE",
-            headers: {
-              "Authorization": "token " + token,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              message: "Delete APK: " + app.name,
-              sha: fileData.sha,
-              branch: BRANCH
-            })
+            headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
+            body: JSON.stringify({ message: "Delete " + app.name, sha: j.sha, branch: BRANCH })
           });
         }
       }
-
-      appsData.splice(index, 1);
-      await saveAppsJson(token, "Remove " + app.name);
+      appsData.splice(idx, 1);
+      await saveJson(token, "Remove " + app.name);
       renderAdminList();
       renderApps();
-      setStatus("App deleted successfully.", "var(--green)");
+      setStatus("Deleted successfully!", "#01875f");
     } catch (err) {
-      setStatus("Delete Error: " + err.message, "var(--danger)");
+      setStatus("Error: " + err.message, "#d93025");
     }
   }
 
-  async function saveAppsJson(token, commitMsg) {
+  async function saveJson(token, msg) {
     let sha = null;
-    const checkRes = await fetch(API_BASE + DATA_FILE + "?ref=" + BRANCH, {
+    const check = await fetch(API_URL + DATA_FILE + "?ref=" + BRANCH, {
       headers: { "Authorization": "token " + token }
     });
-    if (checkRes.ok) {
-      const existing = await checkRes.json();
-      sha = existing.sha;
+    if (check.ok) {
+      const j = await check.json();
+      sha = j.sha;
     }
-
-    const jsonString = JSON.stringify(appsData, null, 2);
-    const encoded = btoa(unescape(encodeURIComponent(jsonString)));
-
-    const body = {
-      message: commitMsg,
-      content: encoded,
-      branch: BRANCH
-    };
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(appsData, null, 2))));
+    const body = { message: msg, content: content, branch: BRANCH };
     if (sha) body.sha = sha;
 
-    const putRes = await fetch(API_BASE + DATA_FILE, {
+    const put = await fetch(API_URL + DATA_FILE, {
       method: "PUT",
-      headers: {
-        "Authorization": "token " + token,
-        "Content-Type": "application/json"
-      },
+      headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
       body: JSON.stringify(body)
     });
-
-    if (!putRes.ok) {
-      throw new Error("Failed to update apps.json");
-    }
+    if (!put.ok) throw new Error("Failed to update apps.json");
   }
 
   function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result.split(",")[1];
-        resolve(result);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(",")[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
     });
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":">",'"':"&quot;","'":"&#39;" }[m]));
   }
 
   loadStoreLogo();
