@@ -1,437 +1,621 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My App Store</title>
-    <style>
-        :root { --primary: #10429B; --light: #e8f0fe; --bg: #f4f6f9; --border: #dadce0; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-        body { margin: 0; background: var(--bg); padding-bottom: 90px; }
-        header { background: var(--primary); color: #fff; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 10; }
-        header h1 { margin: 0; font-size: 1.2rem; }
-        .btn-sm { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid #fff; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
-        .btn-gmail { background: #ea4335; }
-        .search-box { padding: 12px 15px; max-width: 800px; margin: auto; }
-        .search-box input { width: 100%; padding: 11px 15px; border-radius: 20px; border: 1px solid var(--border); font-size: 1rem; outline: none; }
-        .container { max-width: 800px; margin: auto; padding: 0 15px; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-        .app-card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-        .app-top { display: flex; gap: 12px; align-items: center; }
-        .app-icon { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; background: var(--light); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
-        .app-badge { background: var(--light); color: var(--primary); font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
-        .file-count { background: #e6f4ea; color: #188038; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; font-weight: bold; margin-left: 4px; }
-        .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px; }
-        .btn { padding: 8px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: bold; text-align: center; text-decoration: none; cursor: pointer; }
-        .btn-open { background: var(--primary); color: #fff; grid-column: 1 / -1; font-size: 0.9rem; }
-        .btn-files { background: #e6f4ea; color: #188038; grid-column: 1 / -1; font-size: 0.88rem; border: 1px solid #ceead6; }
-        .btn-img { background: #fef7e0; color: #b06000; }
-        .btn-edit { background: #f1f3f4; color: #222; }
-        .btn-del { background: #fce8e6; color: #d93025; grid-column: 1 / -1; }
-        .fab { position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #fff; border: none; border-radius: 50px; padding: 14px 22px; font-size: 1rem; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 99; cursor: pointer; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 200; align-items: center; justify-content: center; padding: 12px; }
-        .modal-content { background: #fff; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; border-radius: 14px; padding: 16px; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-bottom: 12px; }
-        .form-group { margin-bottom: 10px; }
-        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; }
-        .form-group input, .form-group textarea { width: 100%; padding: 9px; border: 1px solid var(--border); border-radius: 8px; }
-        .code-area { font-family: monospace; background: #1e1e1e; color: #d4d4d4; min-height: 180px; font-size: 0.82rem; width: 100%; padding: 8px; border-radius: 8px; }
-        .file-row { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; border: 1px solid #e0e0e0; }
-        .file-row-btns button { padding: 5px 8px; border: none; border-radius: 6px; font-size: 0.78rem; font-weight: bold; margin-left: 4px; cursor: pointer; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My App Store</title>
+<style>
+  :root {
+    --primary: #0b57d0;
+    --green: #01875f;
+    --green-hover: #056b4d;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f1f1f;
+    --muted: #5f6368;
+    --danger: #d93025;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 40px; -webkit-tap-highlight-color: transparent; }
+
+  .header {
+    background: linear-gradient(135deg, #ffca28 0%, #ffab00 100%);
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 3px 10px rgba(255, 171, 0, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-btn {
+    width: 48px;
+    height: 48px;
+    background: #ffffff;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+    transition: transform 0.1s;
+  }
+  .logo-btn:active { transform: scale(0.92); }
+  .header-info h1 { font-size: 21px; font-weight: 800; color: #1a1a1a; line-height: 1.2; }
+  .header-info p { font-size: 12px; color: #333333; font-weight: 600; margin-top: 2px; }
+
+  .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+  .search-box {
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    margin-bottom: 18px;
+    border: 1px solid #e0e3e7;
+  }
+  .search-box input { border: none; outline: none; width: 100%; font-size: 15px; color: var(--text); background: transparent; }
+
+  .app-list { display: flex; flex-direction: column; gap: 14px; }
+  .app-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border: 1px solid #eceff3;
+  }
+  .app-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .app-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--primary);
+  }
+  .app-meta { min-width: 0; }
+  .app-name { font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-details { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .download-btn {
+    background: var(--green);
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 22px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(1,135,95,0.25);
+  }
+  .download-btn:active { background: var(--green-hover); transform: scale(0.97); }
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--muted); font-size: 15px; }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal {
+    background: #ffffff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+  }
+  .modal-header h2 { font-size: 18px; font-weight: 700; }
+  .close-btn { background: #f1f3f4; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--text); }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #3c4043; }
+  .form-group input[type="text"],
+  .form-group input[type="tel"],
+  .form-group input[type="password"] {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+  }
+  .form-group input:focus { border-color: var(--primary); }
+  .file-box { border: 2px dashed #c4c7c5; border-radius: 12px; padding: 14px; text-align: center; background: #f8fafd; }
+  .btn-primary {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn-primary:disabled { background: #9aa0a6; cursor: not-allowed; }
+  .btn-danger-sm { background: #fce8e6; color: var(--danger); border: none; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .admin-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border: 1px solid #e8eaed;
+  }
+  .status-msg { font-size: 13px; margin-top: 10px; text-align: center; font-weight: 600; }
+  .token-section { background: #f1f3f4; padding: 12px; border-radius: 12px; margin-bottom: 16px; }
+</style>
 </head>
 <body>
 
-<!-- 1981 Security PIN Lock -->
-<div id="pinLockScreen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#10429B;color:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
-    <h2 style="margin-bottom:8px;">🔒 My App Store Locked</h2>
-    <p style="font-size:0.9rem;opacity:0.85;margin-bottom:16px;">Enter your 4-digit security PIN to unlock</p>
-    <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" style="font-size:1.6rem;text-align:center;letter-spacing:10px;padding:10px;border-radius:10px;border:none;width:180px;margin-bottom:14px;">
-    <button onclick="checkAppPin()" style="background:#fff;color:#10429B;border:none;padding:10px 28px;border-radius:20px;font-size:1rem;font-weight:bold;cursor:pointer;">Unlock</button>
-    <p id="pinError" style="color:#ffb4ab;font-size:0.85rem;margin-top:10px;"></p>
-</div>
-
-<header>
-    <h1>🏪 My App Store</h1>
-    <div>
-        <button class="btn-sm btn-gmail" onclick="openGmailModal()">📧 Gmail</button>
-        <button class="btn-sm" onclick="exportData()">⬇️ Backup</button>
-        <button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆️ Restore</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  <header class="header">
+    <div class="logo-btn" id="secretLogo" title="My App Store" style="overflow:hidden;">
+      <img id="headerLogoImg" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><path d='M48 59.49v393a14.16 14.16 0 0 0 22.1 11.73L342.4 256 70.1 47.76A14.16 14.16 0 0 0 48 59.49z' fill='%230d47a1'/><path d='M342.4 256L70.1 47.76a14.2 14.2 0 0 1 15.6-.87l302.9 167.2z' fill='%2300b0ff'/><path d='M342.4 256L85.7 465.11a14.2 14.2 0 0 1-15.6-.87z' fill='%2300c853'/><path d='M456.8 243.6L388.6 206l-46.2 50 46.2 50 68.2-37.6a14.17 14.17 0 0 0 0-24.8z' fill='%23ffab00'/></svg>" style="width:100%; height:100%; object-fit:cover;">
     </div>
-</header>
+    <div class="header-info">
+      <h1>My App Store</h1>
+      <p>Owner: Manish Chandra Mishra</p>
+    </div>
+  </header>
 
-<div class="search-box"><input type="text" id="searchInput" placeholder="🔍 Search apps or categories..." onkeyup="renderApps()"></div>
-<div class="container" id="appGrid"></div>
-<button class="fab" onclick="openFormModal()">+ Add New App</button>
+  <main class="container">
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search apps..." oninput="renderApps()">
+    </div>
+    <div id="appList" class="app-list">
+      <div class="empty-state">Loading apps...</div>
+    </div>
+  </main>
 
-<div class="modal" id="formModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3 id="modalTitle" style="margin:0;">Add New App</h3>
-            <button onclick="closeModal('formModal')" style="font-size:1.5rem;border:none;background:none;cursor:pointer;">&times;</button>
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Admin Verification</h2>
+        <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="tel" id="adminPhone" placeholder="Enter registered mobile number" maxlength="10">
+      </div>
+      <div class="form-group">
+        <label>Security PIN</label>
+        <input type="password" id="adminPin" placeholder="Enter PIN" maxlength="6" inputmode="numeric">
+      </div>
+      <button class="btn-primary" onclick="verifyAdmin()">Open Admin Panel</button>
+      <div id="loginError" class="status-msg" style="color: var(--danger);"></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Admin Panel</h2>
+        <button class="close-btn" onclick="logoutAdmin()">&times;</button>
+      </div>
+
+      <div class="token-section" id="tokenBox">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>GitHub Token (Saved locally on your phone)</label>
+          <input type="password" id="ghTokenInput" placeholder="Paste ghp_... token here">
         </div>
-        <form id="appForm" onsubmit="saveApp(event)">
-            <input type="hidden" id="appId">
-            <div class="form-group"><label>App Name *</label><input type="text" id="appName" required placeholder="e.g. Mazdoor Sathi, My Link"></div>
-            <div class="form-group"><label>Category</label><input type="text" id="appCategory" placeholder="e.g. Business, Tools, Personal"></div>
-            <div class="form-group"><label>App Icon / Image (PNG/JPG)</label><input type="file" accept="image/*" onchange="previewImage(event)"><input type="hidden" id="appImageBase64"><div id="imgPreviewBox"></div></div>
-            <div class="form-group"><label>Live App Link / URL (Optional)</label><input type="url" id="appUrl" placeholder="https://..."></div>
-            <div class="form-group"><label>Description</label><textarea id="appDesc" rows="2" placeholder="What does this app do?"></textarea></div>
-            <div class="form-group" style="background:#e8f0fe;padding:10px;border-radius:8px;">
-                <label style="color:#10429B;">📂 Select HTML Files (Select multiple files at once):</label>
-                <input type="file" id="multiHtmlFiles" accept=".html,.htm" multiple onchange="handleMultiFiles(event)">
-                <div id="selectedFilesList" style="margin-top:6px;font-size:0.82rem;color:#188038;font-weight:bold;"></div>
-            </div>
-            <button type="submit" class="btn btn-open">💾 Save to My App Store</button>
-        </form>
-    </div>
-</div>
-<!-- PART 1 END -->
-<!-- PART 2 START -->
-<div class="modal" id="filesModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3 id="filesModalTitle" style="margin:0;">App Folder Files</h3>
-            <button onclick="closeModal('filesModal')" style="font-size:1.5rem;border:none;background:none;cursor:pointer;">&times;</button>
+        <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="saveToken()">Save Token</button>
+      </div>
+      <div class="token-section">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Change Store Logo (PNG/JPG)</label>
+          <input type="file" id="logoFileInput" accept="image/png, image/jpeg">
         </div>
-        <div id="filesContainer"></div>
-        <div id="codeBoxArea" style="display:none;margin-top:12px;border-top:1px solid #ddd;padding-top:10px;">
-            <b id="activeFileName" style="font-size:0.9rem;color:#10429B;"></b>
-            <textarea id="viewCodeArea" class="code-area" readonly style="margin-top:6px;"></textarea>
-            <button class="btn btn-open" style="width:100%;margin-top:6px;" onclick="copyCode()">📋 Copy Full Code</button>
-        </div>
-    </div>
-</div>
+        <button class="btn-primary" style="padding:9px; font-size:13px; background:var(--green);" onclick="uploadStoreLogo()">Update Store Logo</button>
+      </div>
 
-<div class="modal" id="gmailModal">
-    <div class="modal-content">
-        <div class="modal-header"><h3 style="margin:0;">📧 Gmail Backup & Restore</h3><button onclick="closeModal('gmailModal')" style="font-size:1.5rem;border:none;background:none;cursor:pointer;">&times;</button></div>
-        <div class="form-group"><label>Your Gmail Address:</label><input type="email" id="userGmail" placeholder="example@gmail.com"></div>
-        <button class="btn btn-open" style="background:#ea4335;width:100%;" onclick="sendBackupToGmail()">📤 Send Backup via Gmail</button>
-        <hr style="margin:14px 0;">
-        <div class="form-group"><label>Paste Backup Code from Gmail to Restore:</label><textarea id="pasteBackupText" rows="3" placeholder="Paste backup data here..."></textarea></div>
-        <button class="btn btn-files" style="width:100%;" onclick="restoreFromText()">♻️ Restore Data</button>
+      <div class="form-group">
+        <label>App Name *</label>
+        <input type="text" id="newAppName" placeholder="e.g. Budget App">
+      </div>
+      <div class="form-group">
+        <label>Select APK File (.apk) *</label>
+        <div class="file-box">
+          <input type="file" id="apkFileInput" accept=".apk,application/vnd.android.package-archive">
+        </div>
+      </div>
+      <button class="btn-primary" id="uploadBtn" onclick="uploadApk()">Upload & Publish APK</button>
+      <div id="adminStatus" class="status-msg"></div>
+
+      <div style="margin-top: 22px;">
+        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:10px; color:#3c4043;">Published Apps</label>
+        <div id="adminAppList"></div>
+      </div>
+
+      <button class="btn-primary" style="background:#5f6368; margin-top:16px;" onclick="logoutAdmin()">Exit Admin Panel</button>
     </div>
-</div>
+  </div>
 
 <script>
-let apps = JSON.parse(localStorage.getItem('myAppStoreData')) || [];
-let tempFiles = [];
-const GH_USER = "mishramanish05587-arch";
-const GH_REPO = "My-app-store-";
-const GH_FILE = "data.json";
+  const OWNER = "mishramanish0587-arch";
+  const REPO = "My-app-store-";
+  const BRANCH = "main";
+  const DATA_FILE = "apps.json";
 
-const origSetItem = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function(key, val) {
-  origSetItem(key, val);
-  if (key === 'myAppStoreData') pushToGitHub(val);
-};
+  const ALLOWED_PHONE = "8009611866";
+  const ALLOWED_PIN = "1981";
 
-function toBase64(str) {
-  return btoa(unescape(encodeURIComponent(str)));
-}
+  let appsData = [];
+  let tapCount = 0;
+  let tapTimer = null;
 
-async function loadFromGitHub() {
-  try {
-    const rawUrl = ["https://", "raw.", "githubusercontent", ".com/", GH_USER, "/", GH_REPO, "/main/", GH_FILE, "?t=", Date.now()].join("");
-    const res = await fetch(rawUrl);
-    if (res.ok) {
-      const cloudApps = await res.json();
-      if (Array.isArray(cloudApps) && cloudApps.length > 0) {
-        apps = cloudApps;
-        origSetItem('myAppStoreData', JSON.stringify(apps));
-        if (typeof renderApps === 'function') renderApps();
-      }
+  document.getElementById("secretLogo").addEventListener("click", () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      document.getElementById("adminPhone").value = "";
+      document.getElementById("adminPin").value = "";
+      document.getElementById("loginError").textContent = "";
+      openModal("loginModal");
+    } else {
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
     }
-  } catch (e) {}
-}
+  });
 
-async function pushToGitHub(jsonStr) {
-  let token = localStorage.getItem('gh_sync_token');
-  if (!token) {
-    token = prompt("GitHub Auto-Sync के लिए अपना Token (ghp_...) यहाँ पेस्ट करें:");
-    if (!token) return;
-    origSetItem('gh_sync_token', token.trim());
+  function openModal(id) { document.getElementById(id).classList.add("active"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+  function verifyAdmin() {
+    const phone = document.getElementById("adminPhone").value.trim();
+    const pin = document.getElementById("adminPin").value.trim();
+    if (phone === ALLOWED_PHONE && pin === ALLOWED_PIN) {
+      closeModal("loginModal");
+      const savedToken = localStorage.getItem("gh_store_token") || "";
+      document.getElementById("ghTokenInput").value = savedToken;
+      document.getElementById("adminStatus").textContent = "";
+      renderAdminList();
+      openModal("adminModal");
+    } else {
+      document.getElementById("loginError").textContent = "Invalid Mobile Number or PIN.";
+    }
   }
-  const apiUrl = ["https://", "api.", "github", ".com/repos/", GH_USER, "/", GH_REPO, "/contents/", GH_FILE].join("");
-  try {
-    let sha = "";
-    const getRes = await fetch(apiUrl, { headers: { Authorization: "Bearer " + token.trim() } });
-    if (getRes.ok) {
-      const fileData = await getRes.json();
-      sha = fileData.sha;
+
+  function logoutAdmin() {
+    closeModal("adminModal");
+    renderApps();
+  }
+
+  function saveToken() {
+    const t = document.getElementById("ghTokenInput").value.trim();
+    if (!t) return alert("Please enter a valid GitHub token.");
+    localStorage.setItem("gh_store_token", t);
+    setStatus("Token saved safely on this device.", "var(--green)");
+  }
+
+  function setStatus(msg, color = "var(--primary)") {
+    const el = document.getElementById("adminStatus");
+    el.style.color = color;
+    el.textContent = msg;
+  }
+
+  async function loadApps() {
+    try {
+      const url = `https://githubusercontent.com{OWNER}/${REPO}/${BRANCH}/${DATA_FILE}?t=${Date.now()}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        appsData = await res.json();
+      } else {
+        appsData = [];
+      }
+    } catch (e) {
+      appsData = [];
     }
-    const body = { message: "Update apps", content: toBase64(jsonStr) };
+    renderApps();
+  }
+
+  function renderApps() {
+    const listEl = document.getElementById("appList");
+    const query = document.getElementById("searchInput").value.toLowerCase().trim();
+    const filtered = appsData.filter(app => app.name.toLowerCase().includes(query));
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">No apps available yet.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(app => `
+      <div class="app-card">
+        <div class="app-left">
+          <div class="app-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.8 10.85 3.5 12.62 3.5 14.5h17c0-1.88-1.3-3.65-2.9-5.02zM9 12.25c-.41 0-.75-.34-.75-.75s.34-.75.75-.75.75.34.75.75-.34.75-.75.75zm6 0c-.41 0-.75-.34-.75-.75s.34-.75.75-.75.75.34.75.75-.34.75-.75.75z"/>
+            </svg>
+          </div>
+          <div class="app-meta">
+            <div class="app-name">${escapeHtml(app.name)}</div>
+            <div class="app-details">Android APK &bull; ${escapeHtml(app.size || "Ready")}</div>
+          </div>
+        </div>
+        <a class="download-btn" href="${app.downloadUrl}" download="${escapeHtml(app.fileName)}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download
+        </a>
+      </div>
+    `).join("");
+  }
+
+  function renderAdminList() {
+    const container = document.getElementById("adminAppList");
+    if (appsData.length === 0) {
+      container.innerHTML = `<div style="font-size:13px; color:var(--muted);">No apps uploaded yet.</div>`;
+      return;
+    }
+    container.innerHTML = appsData.map((app, index) => `
+      <div class="admin-item">
+        <div>
+          <div style="font-weight:600; font-size:14px;">${escapeHtml(app.name)}</div>
+          <div style="font-size:11px; color:var(--muted);">${escapeHtml(app.size || "")}</div>
+        </div>
+        <button class="btn-danger-sm" onclick="deleteApp(${index})">Delete</button>
+      </div>
+    `).join("");
+  }
+
+  async function uploadApk() {
+    const token = localStorage.getItem("gh_store_token");
+    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
+
+    const appName = document.getElementById("newAppName").value.trim();
+    const fileInput = document.getElementById("apkFileInput");
+    const file = fileInput.files[0];
+
+    if (!appName) return setStatus("Please enter the App Name.", "var(--danger)");
+    if (!file) return setStatus("Please select an APK file.", "var(--danger)");
+    if (file.size > 24 * 1024 * 1024) {
+      return setStatus("File is larger than 24 MB. Please use a smaller APK.", "var(--danger)");
+    }
+
+    const btn = document.getElementById("uploadBtn");
+    btn.disabled = true;
+    setStatus("Reading APK file... Please wait.");
+
+    try {
+      const base64Content = await fileToBase64(file);
+      const safeFileName = `apks/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+      setStatus("Uploading APK to Store...");
+      const apkRes = await fetch(`https://github.com{OWNER}/${REPO}/contents/${safeFileName}`, {
+        method: "PUT",
+        headers: {
+          "Authorization": `token ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Add APK: ${appName}`,
+          content: base64Content,
+          branch: BRANCH
+        })
+      });
+
+      if (!apkRes.ok) {
+        const errData = await apkRes.json();
+        throw new Error(errData.message || "APK upload failed.");
+      }
+
+      const downloadUrl = `https://githubusercontent.com{OWNER}/${REPO}/${BRANCH}/${safeFileName}`;
+
+      appsData.unshift({
+        id: Date.now(),
+        name: appName,
+        fileName: file.name,
+        repoPath: safeFileName,
+        size: sizeMB,
+        downloadUrl: downloadUrl
+      });
+
+      setStatus("Updating App Store list...");
+      await saveAppsJson(token, `Publish ${appName}`);
+
+      document.getElementById("newAppName").value = "";
+      fileInput.value = "";
+      renderAdminList();
+      renderApps();
+      setStatus("App published successfully!", "var(--green)");
+    } catch (err) {
+      setStatus("Error: " + err.message, "var(--danger)");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function deleteApp(index) {
+    const token = localStorage.getItem("gh_store_token");
+    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
+
+    const app = appsData[index];
+    if (!confirm(`Delete "${app.name}" from My App Store?`)) return;
+
+    setStatus("Deleting app... Please wait.");
+    try {
+      if (app.repoPath) {
+        const getFile = await fetch(`https://github.com{OWNER}/${REPO}/contents/${app.repoPath}?ref=${BRANCH}`, {
+          headers: { "Authorization": `token ${token}` }
+        });
+        if (getFile.ok) {
+          const fileData = await getFile.json();
+          await fetch(`https://github.com{OWNER}/${REPO}/contents/${app.repoPath}`, {
+            method: "DELETE",
+            headers: {
+              "Authorization": `token ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: `Delete APK: ${app.name}`,
+              sha: fileData.sha,
+              branch: BRANCH
+            })
+          });
+        }
+      }
+
+      appsData.splice(index, 1);
+      await saveAppsJson(token, `Remove ${app.name}`);
+      renderAdminList();
+      renderApps();
+      setStatus("App deleted successfully.", "var(--green)");
+    } catch (err) {
+      setStatus("Delete Error: " + err.message, "var(--danger)");
+    }
+  }
+
+  async function saveAppsJson(token, commitMsg) {
+    let sha = null;
+    const checkRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + DATA_FILE + "?ref=" + BRANCH, {
+      headers: { "Authorization": "token " + token }
+    });
+    if (checkRes.ok) {
+      const existing = await checkRes.json();
+      sha = existing.sha;
+    }
+
+    const jsonString = JSON.stringify(appsData, null, 2);
+    const encoded = btoa(unescape(encodeURIComponent(jsonString)));
+
+    const body = {
+      message: commitMsg,
+      content: encoded,
+      branch: BRANCH
+    };
     if (sha) body.sha = sha;
-    const putRes = await fetch(apiUrl, {
+
+    const putRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + DATA_FILE, {
       method: "PUT",
-      headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json" },
+      headers: {
+        "Authorization": "token " + token,
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify(body)
     });
+
     if (!putRes.ok) {
-      localStorage.removeItem('gh_sync_token');
-      alert("❌ Token गलत है या Permission नहीं है। कृपया सही Token दोबारा डालें।");
-    } else {
-      alert("✅ डेटा GitHub पर सफलतापूर्वक सिंक हो गया!");
+      throw new Error("Failed to update apps.json");
     }
-  } catch (e) {
-    alert("❌ इंटरनेट या नेटवर्क की समस्या के कारण सिंक नहीं हो पाया।");
   }
-}
 
-function initGitHubSync() {
-  const hdr = document.querySelector('header div');
-  if (hdr && !document.getElementById('ghSyncBtn')) {
-    const btn = document.createElement('button');
-    btn.id = 'ghSyncBtn';
-    btn.className = 'btn-sm';
-    btn.innerHTML = '☁️ Sync';
-    btn.onclick = () => {
-      localStorage.removeItem('gh_sync_token');
-      pushToGitHub(JSON.stringify(apps));
-    };
-    hdr.appendChild(btn);
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result.split(",")[1];
+        resolve(result);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
   }
-  loadFromGitHub();
-}
 
-if (document.readyState === 'loading') {
-  window.addEventListener('DOMContentLoaded', initGitHubSync);
-} else {
-  initGitHubSync();
-}
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+  const LOGO_FILE = "store_logo.txt";
 
-function renderApps() {
-    const grid = document.getElementById('appGrid');
-    const q = document.getElementById('searchInput').value.toLowerCase();
-    grid.innerHTML = '';
-    const list = apps.filter(a => a.name.toLowerCase().includes(q) || (a.category && a.category.toLowerCase().includes(q)));
-    if (!list.length) {
-        grid.innerHTML = '<div style="text-align:center;padding:40px;background:#fff;border-radius:12px;grid-column:1/-1;"><h3>My App Store is Empty</h3><p>Tap <b>"+ Add New App"</b> below to select and save your HTML files, icons, and links.</p></div>';
-        return;
-    }
-    list.forEach(a => {
-        const icon = a.image ? `<img src="${a.image}" class="app-icon">` : `<div class="app-icon">📱</div>`;
-        const fCount = (a.files && a.files.length) ? a.files.length : (a.code ? 1 : 0);
-        const openBtn = a.url ? `<a href="${a.url}" target="_blank" class="btn btn-open">🔗 Open Live Link</a>` : `<button class="btn btn-open" onclick="runMainApp('${a.id}')">▶️ Run Main App</button>`;
-        grid.innerHTML += `<div class="app-card">
-            <div class="app-top">${icon}<div><h3 style="margin:0 0 4px 0;">${a.name}</h3><span class="app-badge">${a.category || 'My App'}</span><span class="file-count">📂 ${fCount} Files</span></div></div>
-            <p style="font-size:0.85rem;color:#555;margin:10px 0;">${a.desc || ''}</p>
-            <div class="card-actions">
-                ${openBtn}
-                <button class="btn btn-files" onclick="openFilesModal('${a.id}')">📂 View Files & Code (${fCount})</button>
-                <button class="btn btn-img" onclick="dlImg('${a.id}')">🖼️ Save Icon</button>
-                <button class="btn btn-edit" onclick="editApp('${a.id}')">✏️ Edit</button>
-                <button class="btn btn-del" onclick="delApp('${a.id}')">🗑️ Delete</button>
-            </div>
-        </div>`;
-    });
-}
-
-function openFormModal() {
-    document.getElementById('appForm').reset();
-    document.getElementById('appId').value = '';
-    document.getElementById('appImageBase64').value = '';
-    document.getElementById('imgPreviewBox').innerHTML = '';
-    document.getElementById('selectedFilesList').innerText = '';
-    tempFiles = [];
-    document.getElementById('modalTitle').innerText = 'Add New App';
-    document.getElementById('formModal').style.display = 'flex';
-}
-function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-function handleMultiFiles(e) {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-    tempFiles = [];
-    let loaded = 0;
-    files.forEach(file => {
-        const r = new FileReader();
-        r.onload = ev => {
-            tempFiles.push({ name: file.name, code: ev.target.result });
-            loaded++;
-            if (loaded === files.length) {
-                document.getElementById('selectedFilesList').innerText = `✅ ${files.length} files selected: ` + tempFiles.map(f => f.name).join(', ');
-            }
-        };
-        r.readAsText(file);
-    });
-}
-
-function previewImage(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const r = new FileReader();
-    r.onload = ev => {
-        const img = new Image(); img.src = ev.target.result;
-        img.onload = () => {
-            const c = document.createElement('canvas');
-            const m = 200; let w = img.width, h = img.height;
-            if (w > h && w > m) { h *= m / w; w = m; } else if (h > m) { w *= m / h; h = m; }
-            c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
-            const data = c.toDataURL('image/png', 0.85);
-            document.getElementById('appImageBase64').value = data;
-            document.getElementById('imgPreviewBox').innerHTML = `<img src="${data}" style="width:55px;height:55px;border-radius:10px;margin-top:5px;">`;
-        };
-    };
-    r.readAsDataURL(file);
-}
-<!-- PART 2 END -->
-<!-- PART 3 START -->
-function saveApp(e) {
-    e.preventDefault();
-    const id = document.getElementById('appId').value || Date.now().toString();
-    const existing = apps.find(a => a.id === id);
-    const finalFiles = tempFiles.length ? tempFiles : (existing && existing.files ? existing.files : []);
-    const obj = {
-        id, name: document.getElementById('appName').value,
-        category: document.getElementById('appCategory').value,
-        image: document.getElementById('appImageBase64').value,
-        url: document.getElementById('appUrl').value,
-        desc: document.getElementById('appDesc').value,
-        files: finalFiles
-    };
-    const idx = apps.findIndex(a => a.id === id);
-    if (idx > -1) apps[idx] = obj; else apps.unshift(obj);
+  async function loadStoreLogo() {
     try {
-        localStorage.setItem('myAppStoreData', JSON.stringify(apps));
-        closeModal('formModal'); renderApps();
-    } catch (err) { alert('Storage is full! Please download a backup file from the top bar.'); }
-}
+      const url = "https://githubusercontent.com" + OWNER + "/" + REPO + "/" + BRANCH + "/" + LOGO_FILE + "?t=" + Date.now();
+      const res = await fetch(url);
+      if (res.ok) {
+        const base64Logo = await res.text();
+        if (base64Logo.startsWith("data:image")) {
+          document.getElementById("headerLogoImg").src = base64Logo;
+        }
+      }
+    } catch (e) {}
+  }
 
-function editApp(id) {
-    const a = apps.find(x => x.id === id); if (!a) return;
-    document.getElementById('appId').value = a.id;
-    document.getElementById('appName').value = a.name;
-    document.getElementById('appCategory').value = a.category || '';
-    document.getElementById('appImageBase64').value = a.image || '';
-    document.getElementById('appUrl').value = a.url || '';
-    document.getElementById('appDesc').value = a.desc || '';
-    tempFiles = a.files || [];
-    document.getElementById('selectedFilesList').innerText = tempFiles.length ? `Saved files: ${tempFiles.map(f=>f.name).join(', ')}` : '';
-    document.getElementById('imgPreviewBox').innerHTML = a.image ? `<img src="${a.image}" style="width:55px;height:55px;border-radius:10px;">` : '';
-    document.getElementById('modalTitle').innerText = 'Edit App';
-    document.getElementById('formModal').style.display = 'flex';
-}
+  async function uploadStoreLogo() {
+    const token = localStorage.getItem("gh_store_token");
+    if (!token) return setStatus("Please save your GitHub Token first.", "var(--danger)");
 
-function delApp(id) {
-    if (confirm('Are you sure you want to delete this app?')) {
-        apps = apps.filter(a => a.id !== id);
-        localStorage.setItem('myAppStoreData', JSON.stringify(apps));
-        renderApps();
-    }
-}
+    const file = document.getElementById("logoFileInput").files[0];
+    if (!file) return setStatus("Please select a logo image first.", "var(--danger)");
 
-function openFilesModal(id) {
-    const a = apps.find(x => x.id === id);
-    if (!a || !a.files || !a.files.length) return alert('No HTML files saved for this app.');
-    document.getElementById('filesModalTitle').innerText = a.name + ' - Files';
-    document.getElementById('codeBoxArea').style.display = 'none';
-    const box = document.getElementById('filesContainer');
-    box.innerHTML = '';
-    a.files.forEach((f, i) => {
-        box.innerHTML += `<div class="file-row">
-            <span style="font-weight:bold;font-size:0.85rem;">📄 ${f.name}</span>
-            <div class="file-row-btns">
-                <button style="background:#10429B;color:#fff;" onclick="runSingleFile('${a.id}',${i})">▶️ Run</button>
-                <button style="background:#e8f0fe;color:#10429B;" onclick="showSingleCode('${a.id}',${i})">💻 Code</button>
-                <button style="background:#e6f4ea;color:#188038;" onclick="dlSingleFile('${a.id}',${i})">⬇️</button>
-            </div>
-        </div>`;
-    });
-    document.getElementById('filesModal').style.display = 'flex';
-}
-
-function runMainApp(id) {
-    const a = apps.find(x => x.id === id);
-    if (!a || !a.files || !a.files.length) return alert('No files saved.');
-    const main = a.files.find(f => f.name.toLowerCase().includes('index')) || a.files[0];
-    const w = window.open('', '_blank'); w.document.write(main.code); w.document.close();
-}
-
-function runSingleFile(id, idx) {
-    const f = apps.find(x => x.id === id).files[idx];
-    const w = window.open('', '_blank'); w.document.write(f.code); w.document.close();
-}
-
-function showSingleCode(id, idx) {
-    const f = apps.find(x => x.id === id).files[idx];
-    document.getElementById('activeFileName').innerText = 'Code: ' + f.name;
-    document.getElementById('viewCodeArea').value = f.code;
-    document.getElementById('codeBoxArea').style.display = 'block';
-}
-
-function dlSingleFile(id, idx) {
-    const f = apps.find(x => x.id === id).files[idx];
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([f.code], { type: 'text/html' }));
-    link.download = f.name; link.click();
-}
-
-function dlImg(id) {
-    const a = apps.find(x => x.id === id);
-    if (!a || !a.image) return alert('No icon saved for this app.');
-    const link = document.createElement('a');
-    link.href = a.image; link.download = a.name.replace(/\s+/g, '_') + '_icon.png'; link.click();
-}
-
-function copyCode() {
-    const el = document.getElementById('viewCodeArea'); el.select();
-    navigator.clipboard.writeText(el.value); alert('Code copied to clipboard!');
-}
-
-function exportData() {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(apps)], { type: 'application/json' }));
-    link.download = 'My_App_Store_Backup.json'; link.click();
-}
-
-function importData(e) {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = ev => {
-        apps = JSON.parse(ev.target.result);
-        localStorage.setItem('myAppStoreData', JSON.stringify(apps));
-        renderApps(); alert('Data restored successfully!');
-    };
-    r.readAsText(f);
-}
-
-function openGmailModal() {
-    document.getElementById('userGmail').value = localStorage.getItem('myAppStoreEmail') || '';
-    document.getElementById('gmailModal').style.display = 'flex';
-}
-
-function sendBackupToGmail() {
-    const em = document.getElementById('userGmail').value.trim();
-    if (!em) return alert('Please enter your Gmail address.');
-    localStorage.setItem('myAppStoreEmail', em);
-    const data = JSON.stringify(apps);
-    navigator.clipboard.writeText(data).catch(() => {});
-    alert('Backup data copied! Opening Gmail now—paste if needed and tap Send.');
-    window.location.href = `mailto:${em}?subject=MyAppStoreBackup&body=${encodeURIComponent(data)}`;
-}
-
-function restoreFromText() {
+    setStatus("Updating Store Logo... Please wait.");
     try {
-        const t = document.getElementById('pasteBackupText').value;
-        const json = t.substring(t.indexOf('['), t.lastIndexOf(']') + 1);
-        apps = JSON.parse(json);
-        localStorage.setItem('myAppStoreData', JSON.stringify(apps));
-        renderApps(); closeModal('gmailModal'); alert('Backup restored successfully!');
-    } catch (e) { alert('Invalid backup code. Please paste the complete backup text.'); }
-}
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const fullDataUrl = reader.result;
+        document.getElementById("headerLogoImg").src = fullDataUrl;
 
-function checkAppPin() {
-    const entered = document.getElementById('pinInput').value;
-    if (entered === '1981') {
-        document.getElementById('pinLockScreen').style.display = 'none';
-    } else {
-        document.getElementById('pinError').innerText = '❌ Wrong PIN! Try again.';
-        document.getElementById('pinInput').value = '';
+        let sha = null;
+        const checkRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + LOGO_FILE + "?ref=" + BRANCH, {
+          headers: { "Authorization": "token " + token }
+        });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          sha = existing.sha;
+        }
+
+        const encoded = btoa(unescape(encodeURIComponent(fullDataUrl)));
+        const body = { message: "Update Store Logo", content: encoded, branch: BRANCH };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch("https://github.com" + OWNER + "/" + REPO + "/contents/" + LOGO_FILE, {
+          method: "PUT",
+          headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) throw new Error("Logo upload failed.");
+        document.getElementById("logoFileInput").value = "";
+        setStatus("Store Logo updated for all users!", "var(--green)");
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      setStatus("Logo Error: " + err.message, "var(--danger)");
     }
-}
+  }
 
-renderApps();
+  loadStoreLogo();
+  loadApps();
 </script>
 </body>
 </html>
