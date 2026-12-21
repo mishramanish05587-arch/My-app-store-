@@ -1,473 +1,475 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My App Store</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-  body { background: #f4f6f9; color: #1f1f1f; padding-bottom: 40px; }
+  body { background: #f4f6f9; color: #222; }
+  
+  /* पतला डार्क ब्लू हेडर */
   .header {
-    background: linear-gradient(135deg, #ffca28 0%, #ffab00 100%);
-    padding: 15px 18px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    box-shadow: 0 3px 10px rgba(255,171,0,0.3);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    background: #0d3680; color: #fff; padding: 10px 15px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
   }
-  .logo-btn {
-    width: 48px;
-    height: 48px;
-    background: #ffffff;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
-    flex-shrink: 0;
-    overflow: hidden;
+  .logo-box {
+    width: 40px; height: 40px; border-radius: 9px; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; padding: 5px; flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
   }
-  .header-info h1 { font-size: 21px; font-weight: 800; color: #1a1a1a; }
-  .header-info p { font-size: 12px; color: #333; font-weight: 600; margin-top: 2px; }
-  .container { max-width: 600px; margin: 0 auto; padding: 16px; }
-  .search-box {
-    background: #fff;
-    border-radius: 28px;
-    padding: 12px 18px;
-    margin-bottom: 18px;
-    border: 1px solid #e0e3e7;
-  }
-  .search-box input { border: none; outline: none; width: 100%; font-size: 15px; }
-  .app-list { display: flex; flex-direction: column; gap: 14px; }
+  .logo-box svg { width: 100%; height: 100%; }
+  .header-title h1 { font-size: 17px; line-height: 1.2; }
+  .header-title p { font-size: 11px; opacity: 0.85; }
+
+  /* मुख्य लिस्ट (होम पेज) */
+  .container { padding: 15px; max-width: 600px; margin: auto; }
   .app-card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    background: #fff; padding: 12px; border-radius: 10px;
+    margin-bottom: 10px; display: flex; justify-content: space-between;
+    align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); gap: 10px;
   }
-  .app-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .app-left { display: flex; align-items: center; gap: 12px; overflow: hidden; }
   .app-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 14px;
-    background: #e8f0fe;
-    color: #0b57d0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 20px;
+    width: 52px; height: 52px; border-radius: 12px; background: #e8eef7;
+    color: #0d3680; font-weight: bold; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; flex-shrink: 0; border: 1px solid #ddd;
+  }
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(2.15); }
+  .app-info h3 { font-size: 15px; margin-bottom: 3px; color: #111; }
+  .app-info span { font-size: 12px; color: #666; }
+  .dl-btn {
+    background: #01875f; color: #fff; border: none; cursor: pointer;
+    padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: bold;
     flex-shrink: 0;
   }
-  .app-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .app-details { font-size: 12px; color: #5f6368; margin-top: 3px; }
-  .download-btn {
-    background: #01875f;
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 22px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    flex-shrink: 0;
-  }
-  .empty-state { text-align: center; padding: 50px 20px; color: #5f6368; }
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-backdrop.active { display: flex; }
-  .modal {
-    background: #fff;
-    width: 100%;
-    max-width: 420px;
-    border-radius: 20px;
-    padding: 20px;
-    max-height: 90vh;
+
+  /* एडमिन पैनल */
+  .admin-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.65); z-index: 200; align-items: center; justify-content: center; padding: 15px;
     overflow-y: auto;
   }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-  .close-btn { background: #f1f3f4; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; }
-  .form-group { margin-bottom: 12px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-  .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #dadce0; border-radius: 10px; font-size: 14px; }
-  .btn-primary { width: 100%; background: #0b57d0; color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 600; margin-top: 6px; }
-  .btn-primary:disabled { background: #9aa0a6; }
-  .btn-danger { background: #fce8e6; color: #d93025; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 600; }
-  .box { background: #f1f3f4; padding: 12px; border-radius: 12px; margin-bottom: 14px; }
-  .admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 10px; margin-bottom: 8px; }
-  .status-msg { font-size: 13px; margin-top: 10px; text-align: center; font-weight: 700; }
+  .admin-content {
+    background: #fff; width: 100%; max-width: 420px; border-radius: 12px; padding: 16px;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .close-btn { background: #eee; border: none; padding: 5px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+  
+  .box {
+    border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 10px; background: #fafafa;
+  }
+  .box h4 { font-size: 13px; margin-bottom: 8px; color: #0d3680; }
+  input[type="text"], input[type="password"], input[type="file"] {
+    width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px;
+  }
+  .action-btn {
+    width: 100%; padding: 9px; border: none; border-radius: 5px;
+    background: #0d3680; color: #fff; font-weight: bold; cursor: pointer;
+  }
+  .status { font-size: 12px; text-align: center; margin-bottom: 8px; font-weight: bold; }
+
+  /* एडमिन पैनल में ऐप्स डिलीट लिस्ट */
+  .del-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 8px; background: #fff; border: 1px solid #e0e0e0;
+    border-radius: 6px; margin-bottom: 6px; font-size: 13px;
+  }
+  .del-btn {
+    background: #d93025; color: #fff; border: none; padding: 4px 10px;
+    border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;
+  }
 </style>
 </head>
 <body>
-  <header class="header">
-    <div class="logo-btn" id="secretLogo">
-      <svg id="defaultSvg" width="30" height="30" viewBox="0 0 24 24">
-        <path fill="#0d47a1" d="M3 20.5v-17c0-.83.94-1.3 1.6-.8l14 8.5c.6.37.6 1.23 0 1.6l-14 8.5c-.66.5-1.6.03-1.6-.8z"/>
-        <path fill="#00c853" d="M3 20.5l10.5-8.5L16.5 14 4.6 21.3c-.66.5-1.6.03-1.6-.8z"/>
-        <path fill="#00b0ff" d="M3 3.5l10.5 8.5L16.5 10 4.6 2.7C3.94 2.2 3 2.67 3 3.5z"/>
-        <path fill="#ffab00" d="M18.6 11.2L16.5 10l-3 2 3 2 2.1-1.2c.6-.37.6-1.23 0-1.6z"/>
+
+  <!-- पतला डार्क ब्लू हेडर -->
+  <div class="header">
+    <div class="logo-box" id="secretLogo" onclick="handleLogoTap()">
+      <svg viewBox="0 0 512 512">
+        <path fill="#0d47a1" d="M48 59.5v393c0 14.5 15.8 23.5 28.4 16.2L305 256 76.4 43.3C63.8 36 48 45 48 59.5z"/>
+        <path fill="#00b0ff" d="M379.5 181.5L76.4 43.3 305 256l74.5-74.5z"/>
+        <path fill="#00c853" d="M76.4 468.7l303.1-138.2L305 256 76.4 468.7z"/>
+        <path fill="#ffab00" d="M454.5 224.2l-75-42.7L305 256l74.5 74.5 75-42.7c14.8-8.4 14.8-29.8 0-38.2z"/>
       </svg>
-      <img id="headerLogoImg" style="display:none; width:100%; height:100%; object-fit:cover;">
     </div>
-    <div class="header-info">
+    <div class="header-title">
       <h1>My App Store</h1>
       <p>Owner: Manish Chandra Mishra</p>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search apps..." oninput="renderApps()">
-    </div>
-    <div id="appList" class="app-list"><div class="empty-state">Loading apps...</div></div>
-  </main>
+  <!-- होम पेज (ऐप्स की लिस्ट) -->
+  <div class="container">
+    <div id="appList"><p style="text-align:center; color:#666;">Loading apps...</p></div>
+  </div>
 
-  <div class="modal-backdrop" id="loginModal">
-    <div class="modal">
-      <div class="modal-header"><h3>Admin Login</h3><button class="close-btn" onclick="closeModal('loginModal')">&times;</button></div>
-      <div class="form-group"><label>Mobile Number</label><input type="tel" id="adminPhone" maxlength="10"></div>
-      <div class="form-group"><label>Security PIN</label><input type="password" id="adminPin" maxlength="6" inputmode="numeric"></div>
-      <button class="btn-primary" onclick="verifyAdmin()">Open Admin Panel</button>
-      <div id="loginError" class="status-msg" style="color:#d93025;"></div>
+  <!-- एडमिन पैनल -->
+  <div class="admin-modal" id="adminModal">
+    <div class="admin-content">
+      <div class="admin-top">
+        <h3>Admin Panel</h3>
+        <button class="close-btn" onclick="closeAdmin()">X</button>
+      </div>
+
+      <div class="status" id="statusMsg"></div>
+
+      <!-- बॉक्स 1: GitHub Sync -->
+      <div class="box">
+        <h4>1. GitHub Sync</h4>
+        <input type="password" id="ghToken" placeholder="GitHub Token डालें">
+        <button class="action-btn" onclick="saveAndSync()">Sync Now</button>
+      </div>
+
+      <!-- बॉक्स 2: APK अपलोड -->
+      <div class="box">
+        <h4>2. Upload APK</h4>
+        <input type="text" id="appName" placeholder="ऐप का नाम लिखें">
+        <input type="file" id="apkFile" accept=".apk">
+        <button class="action-btn" id="upBtn" style="background:#01875f;" onclick="uploadApk()">Upload & Publish</button>
+      </div>
+
+      <!-- बॉक्स 3: ऐप्स मिटाएं (Delete Apps) -->
+      <div class="box">
+        <h4>3. Manage / Delete Apps</h4>
+        <div id="adminAppList"><p style="font-size:12px; color:#666;">कोई ऐप नहीं है।</p></div>
+      </div>
     </div>
   </div>
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal">
-      <div class="modal-header"><h3>Admin Panel</h3><button class="close-btn" onclick="logoutAdmin()">&times;</button></div>
-
-      <div class="box">
-        <div class="form-group"><label>GitHub Token (Saved on phone)</label><input type="password" id="ghTokenInput" placeholder="Paste ghp_... token"></div>
-        <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="saveToken()">Save Token</button>
-      </div>
-
-      <div class="box">
-        <div class="form-group"><label>Change Store Logo (PNG/JPG)</label><input type="file" id="logoFileInput" accept="image/png, image/jpeg"></div>
-        <button class="btn-primary" style="padding:9px; font-size:13px; background:#01875f;" onclick="uploadStoreLogo()">Update Store Logo</button>
-      </div>
-
-      <div class="form-group"><label>App Name *</label><input type="text" id="newAppName" placeholder="e.g. Mazdoor Saathi"></div>
-      <div class="form-group"><label>Select APK File (.apk) *</label><input type="file" id="apkFileInput" accept=".apk"></div>
-      <button class="btn-primary" id="uploadBtn" onclick="uploadApk()">Upload & Publish APK</button>
-      <div id="adminStatus" class="status-msg"></div>
-
-      <div style="margin-top:18px;">
-        <label style="font-size:13px; font-weight:700; display:block; margin-bottom:8px;">Published Apps</label>
-        <div id="adminAppList"></div>
-      </div>
-      <button class="btn-primary" style="background:#5f6368; margin-top:14px;" onclick="logoutAdmin()">Exit Admin Panel</button>
-    </div>
-  </div>
+<script>
+  const zipScript = document.createElement('script');
+  zipScript.src = "https://cdnjs.cloudflare" + ".com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  document.head.appendChild(zipScript);
+</script>
 
 <script>
-  const OWNER = "mishramanish0587-arch";
-  const REPO = "My-app-store-";
-  const BRANCH = "main";
-  const DATA_FILE = "apps.json";
-  const LOGO_FILE = "store_logo.txt";
+  const GH_USER = "mishramanish05587-arch";
+  const GH_REPO = "My-app-store-";
+  const ADMIN_PIN = "1981";
+  
+  const API_BASE = "https://api.github" + ".com/repos/" + GH_USER + "/" + GH_REPO + "/contents/";
+  const RAW_BASE = "https://raw.githubusercontent" + ".com/" + GH_USER + "/" + GH_REPO + "/main/";
 
-  const API_URL = "https://github.com" + OWNER + "/" + REPO + "/contents/";
-  const RAW_URL = "https://githubusercontent.com" + OWNER + "/" + REPO + "/" + BRANCH + "/";
-
-  const ALLOWED_PHONE = "8009611866";
-  const ALLOWED_PIN = "1981";
-
-  let appsData = [];
   let tapCount = 0;
   let tapTimer = null;
 
-  document.getElementById("secretLogo").addEventListener("click", () => {
+  function handleLogoTap() {
     tapCount++;
     clearTimeout(tapTimer);
     if (tapCount >= 5) {
       tapCount = 0;
-      document.getElementById("adminPhone").value = "";
-      document.getElementById("adminPin").value = "";
-      document.getElementById("loginError").textContent = "";
-      openModal("loginModal");
+      const enteredPin = prompt("Admin PIN डालें:");
+      if (enteredPin === ADMIN_PIN) {
+        document.getElementById('adminModal').style.display = 'flex';
+        document.getElementById('ghToken').value = localStorage.getItem('my_gh_token') || '';
+        loadApps(false);
+      } else if (enteredPin !== null) {
+        alert("गलत PIN!");
+      }
     } else {
       tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
     }
-  });
-
-  function openModal(id) { document.getElementById(id).classList.add("active"); }
-  function closeModal(id) { document.getElementById(id).classList.remove("active"); }
-
-  function verifyAdmin() {
-    const phone = document.getElementById("adminPhone").value.trim();
-    const pin = document.getElementById("adminPin").value.trim();
-    if (phone === ALLOWED_PHONE && pin === ALLOWED_PIN) {
-      closeModal("loginModal");
-      document.getElementById("ghTokenInput").value = localStorage.getItem("gh_store_token") || "";
-      document.getElementById("adminStatus").textContent = "";
-      renderAdminList();
-      openModal("adminModal");
-    } else {
-      document.getElementById("loginError").textContent = "Invalid Mobile Number or PIN.";
-    }
   }
 
-  function logoutAdmin() {
-    closeModal("adminModal");
-    renderApps();
+  function closeAdmin() {
+    document.getElementById('adminModal').style.display = 'none';
+    document.getElementById('statusMsg').innerText = '';
   }
 
-  function saveToken() {
-    const t = document.getElementById("ghTokenInput").value.trim();
-    if (!t) return alert("Enter GitHub token");
-    localStorage.setItem("gh_store_token", t);
-    setStatus("Token saved safely!", "#01875f");
+  function showMsg(txt, color) {
+    const el = document.getElementById('statusMsg');
+    el.style.color = color || '#0d3680';
+    el.innerText = txt;
   }
 
-  function setStatus(msg, color = "#0b57d0") {
-    const el = document.getElementById("adminStatus");
-    el.style.color = color;
-    el.textContent = msg;
+  async function saveAndSync() {
+    const tk = document.getElementById('ghToken').value.trim();
+    if (!tk) return showMsg("कृपया GitHub Token डालें!", "red");
+    localStorage.setItem('my_gh_token', tk);
+    showMsg("सिंक हो रहा है...", "#0d3680");
+    await loadApps(true);
   }
 
-  function showCustomLogo(src) {
-    document.getElementById("defaultSvg").style.display = "none";
-    const img = document.getElementById("headerLogoImg");
-    img.src = src;
-    img.style.display = "block";
-  }
+  // ऐप्स और एडमिन की Delete लिस्ट लोड करना
+  async function loadApps(isManual = false) {
+    const listEl = document.getElementById('appList');
+    const adminListEl = document.getElementById('adminAppList');
+    const tk = localStorage.getItem('my_gh_token');
+    const headers = tk ? { "Authorization": "token " + tk } : {};
 
-  async function loadStoreLogo() {
     try {
-      const res = await fetch(RAW_URL + LOGO_FILE + "?t=" + Date.now());
-      if (res.ok) {
-        const dataUrl = await res.text();
-        if (dataUrl.startsWith("data:image")) showCustomLogo(dataUrl);
+      const res = await fetch(API_BASE + "apps?t=" + Date.now(), { headers });
+      
+      if (res.status === 401) {
+        if (isManual) showMsg("गलत Token! सही GitHub Token डालें।", "red");
+        return;
       }
-    } catch (e) {}
-  }
-
-  function uploadStoreLogo() {
-    const token = localStorage.getItem("gh_store_token");
-    if (!token) return setStatus("Save GitHub Token first.", "#d93025");
-    const file = document.getElementById("logoFileInput").files[0];
-    if (!file) return setStatus("Select a logo image first.", "#d93025");
-
-    setStatus("Uploading logo...");
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const dataUrl = reader.result;
-        showCustomLogo(dataUrl);
-
-        let sha = null;
-        const check = await fetch(API_URL + LOGO_FILE + "?ref=" + BRANCH, {
-          headers: { "Authorization": "token " + token }
-        });
-        if (check.ok) {
-          const j = await check.json();
-          sha = j.sha;
-        }
-
-        const body = { message: "Update logo", content: btoa(dataUrl), branch: BRANCH };
-        if (sha) body.sha = sha;
-
-        const put = await fetch(API_URL + LOGO_FILE, {
-          method: "PUT",
-          headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        });
-        if (!put.ok) throw new Error("Logo upload failed");
-        document.getElementById("logoFileInput").value = "";
-        setStatus("Logo updated for all users!", "#01875f");
-      } catch (err) {
-        setStatus("Error: " + err.message, "#d93025");
+      if (res.status === 404) {
+        listEl.innerHTML = '<p style="text-align:center; color:#666;">अभी कोई ऐप अपलोड नहीं है।</p>';
+        if (adminListEl) adminListEl.innerHTML = '<p style="font-size:12px; color:#666;">कोई ऐप नहीं है।</p>';
+        if (isManual) showMsg("सिंक पूरा! अभी 0 ऐप्स हैं।", "green");
+        return;
       }
-    };
-    reader.readAsDataURL(file);
-  }
+      if (!res.ok) {
+        if (isManual) showMsg("Error: " + res.status, "red");
+        return;
+      }
 
-  async function loadApps() {
-    try {
-      const res = await fetch(RAW_URL + DATA_FILE + "?t=" + Date.now());
-      appsData = res.ok ? await res.json() : [];
-    } catch (e) {
-      appsData = [];
-    }
-    renderApps();
-  }
+      const files = await res.json();
+      const apks = Array.isArray(files) ? files.filter(f => f.name.endsWith('.apk')) : [];
 
-  function renderApps() {
-    const listEl = document.getElementById("appList");
-    const q = document.getElementById("searchInput").value.toLowerCase().trim();
-    const filtered = appsData.filter(a => a.name.toLowerCase().includes(q));
+      if (apks.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; color:#666;">कोई APK फाइल नहीं मिली।</p>';
+        if (adminListEl) adminListEl.innerHTML = '<p style="font-size:12px; color:#666;">कोई ऐप नहीं है।</p>';
+        if (isManual) showMsg("सिंक पूरा! कोई APK नहीं मिला।", "green");
+        return;
+      }
 
-    if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">No apps available yet.</div>`;
-      return;
-    }
+      listEl.innerHTML = '';
+      if (adminListEl) adminListEl.innerHTML = '';
 
-    listEl.innerHTML = filtered.map(a => `
-      <div class="app-card">
-        <div class="app-left">
-          <div class="app-icon">${escapeHtml(a.name.charAt(0).toUpperCase())}</div>
-          <div>
-            <div class="app-name">${escapeHtml(a.name)}</div>
-            <div class="app-details">Android APK &bull; ${escapeHtml(a.size || "")}</div>
+      apks.forEach(file => {
+        const baseName = file.name.replace('.apk', '');
+        const cleanName = baseName.replace(/_/g, ' ');
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+        const dlUrl = file.download_url || (RAW_BASE + "apps/" + encodeURIComponent(file.name));
+        
+        const iconFile = files.find(f => f.name === baseName + ".png" || f.name === baseName + ".webp");
+        const iconUrl = iconFile ? (iconFile.download_url || (RAW_BASE + "apps/" + encodeURIComponent(iconFile.name))) + "?t=" + Date.now() : null;
+        
+        const iconHtml = iconUrl 
+          ? `<img src="${iconUrl}" alt="icon">`
+          : `<span>${cleanName.charAt(0).toUpperCase()}</span>`;
+
+        // होम पेज कार्ड
+        listEl.innerHTML += `
+          <div class="app-card">
+            <div class="app-left">
+              <div class="app-icon">${iconHtml}</div>
+              <div class="app-info">
+                <h3>${cleanName}</h3>
+                <span>Size: ${sizeMB}</span>
+              </div>
+            </div>
+            <button class="dl-btn" id="btn_${baseName}" onclick="startDownload('${dlUrl}', '${file.name}', 'btn_${baseName}')">Download</button>
           </div>
-        </div>
-        <a class="download-btn" href="${a.downloadUrl}" download="${escapeHtml(a.fileName)}">Download</a>
-      </div>
-    `).join("");
-  }
+        `;
 
-  function renderAdminList() {
-    const c = document.getElementById("adminAppList");
-    if (appsData.length === 0) {
-      c.innerHTML = `<div style="font-size:13px; color:#5f6368;">No apps uploaded yet.</div>`;
-      return;
-    }
-    c.innerHTML = appsData.map((a, i) => `
-      <div class="admin-item">
-        <div>
-          <div style="font-weight:700; font-size:14px;">${escapeHtml(a.name)}</div>
-          <div style="font-size:11px; color:#5f6368;">${escapeHtml(a.size || "")}</div>
-        </div>
-        <button class="btn-danger" onclick="deleteApp(${i})">Delete</button>
-      </div>
-    `).join("");
-  }
-
-  async function uploadApk() {
-    const token = localStorage.getItem("gh_store_token");
-    if (!token) return setStatus("Save GitHub Token first.", "#d93025");
-
-    const appName = document.getElementById("newAppName").value.trim();
-    const file = document.getElementById("apkFileInput").files[0];
-    if (!appName) return setStatus("Enter App Name.", "#d93025");
-    if (!file) return setStatus("Select an APK file.", "#d93025");
-
-    const btn = document.getElementById("uploadBtn");
-    btn.disabled = true;
-    setStatus("Reading APK... Please wait.");
-
-    try {
-      const base64 = await fileToBase64(file);
-      const safeName = "apks/" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + " MB";
-
-      setStatus("Uploading 6.75 MB APK to GitHub...");
-      const put = await fetch(API_URL + safeName, {
-        method: "PUT",
-        headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ message: "Add " + appName, content: base64, branch: BRANCH })
+        // एडमिन पैनल डिलीट आइटम
+        if (adminListEl) {
+          const iconName = iconFile ? iconFile.name : '';
+          adminListEl.innerHTML += `
+            <div class="del-item">
+              <span><strong>${cleanName}</strong> (${sizeMB})</span>
+              <button class="del-btn" onclick="deleteApp('${file.name}', '${iconName}')">Delete</button>
+            </div>
+          `;
+        }
       });
 
-      if (!put.ok) {
-        const e = await put.json();
-        throw new Error(e.message || "Upload failed");
+      if (isManual) showMsg("सफलतापूर्वक सिंक हो गया! (" + apks.length + " ऐप्स मिले)", "green");
+
+    } catch (err) {
+      listEl.innerHTML = '<p style="text-align:center; color:red;">नेटवर्क समस्या! इंटरनेट चेक करें।</p>';
+      if (isManual) showMsg("नेटवर्क एरर!", "red");
+    }
+  }
+
+  // ऐप और उसका आइकॉन GitHub से मिटाने का फंक्शन
+  async function deleteApp(apkName, iconName) {
+    const tk = localStorage.getItem('my_gh_token');
+    if (!tk) return showMsg("पहले Token डालकर Sync करें!", "red");
+    if (!confirm("क्या आप वाकई '" + apkName.replace('.apk', '').replace(/_/g, ' ') + "' को मिटाना चाहते हैं?")) return;
+
+    showMsg("मिटाया जा रहा है, प्रतीक्षा करें...", "#d93025");
+
+    try {
+      // 1. पहले APK फाइल का SHA लेकर डिलीट करें
+      const apkUrl = API_BASE + "apps/" + encodeURIComponent(apkName);
+      const res = await fetch(apkUrl, { headers: { Authorization: "token " + tk } });
+      if (res.ok) {
+        const data = await res.json();
+        await fetch(apkUrl, {
+          method: "DELETE",
+          headers: { "Authorization": "token " + tk, "Content-Type": "application/json" },
+          body: JSON.stringify({ message: "Delete " + apkName, sha: data.sha })
+        });
       }
 
-      appsData.unshift({
-        id: Date.now(),
-        name: appName,
-        fileName: file.name,
-        repoPath: safeName,
-        size: sizeMB,
-        downloadUrl: RAW_URL + safeName
-      });
-
-      setStatus("Saving to store list...");
-      await saveJson(token, "Publish " + appName);
-
-      document.getElementById("newAppName").value = "";
-      document.getElementById("apkFileInput").value = "";
-      renderAdminList();
-      renderApps();
-      setStatus("App published successfully!", "#01875f");
-    } catch (err) {
-      setStatus("Error: " + err.message, "#d93025");
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  async function deleteApp(idx) {
-    const token = localStorage.getItem("gh_store_token");
-    if (!token) return setStatus("Save GitHub Token first.", "#d93025");
-    const app = appsData[idx];
-    if (!confirm("Delete " + app.name + "?")) return;
-
-    setStatus("Deleting...");
-    try {
-      if (app.repoPath) {
-        const get = await fetch(API_URL + app.repoPath + "?ref=" + BRANCH, {
-          headers: { "Authorization": "token " + token }
-        });
-        if (get.ok) {
-          const j = await get.json();
-          await fetch(API_URL + app.repoPath, {
+      // 2. अगर आइकॉन फाइल भी है तो उसे भी डिलीट करें
+      if (iconName) {
+        const iconUrl = API_BASE + "apps/" + encodeURIComponent(iconName);
+        const iconRes = await fetch(iconUrl, { headers: { Authorization: "token " + tk } });
+        if (iconRes.ok) {
+          const iconData = await iconRes.json();
+          await fetch(iconUrl, {
             method: "DELETE",
-            headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
-            body: JSON.stringify({ message: "Delete " + app.name, sha: j.sha, branch: BRANCH })
+            headers: { "Authorization": "token " + tk, "Content-Type": "application/json" },
+            body: JSON.stringify({ message: "Delete " + iconName, sha: iconData.sha })
           });
         }
       }
-      appsData.splice(idx, 1);
-      await saveJson(token, "Remove " + app.name);
-      renderAdminList();
-      renderApps();
-      setStatus("Deleted successfully!", "#01875f");
-    } catch (err) {
-      setStatus("Error: " + err.message, "#d93025");
+
+      showMsg("ऐप सफलतापूर्वक मिटा दिया गया!", "green");
+      await loadApps(false);
+    } catch (e) {
+      showMsg("मिटाने में समस्या आई!", "red");
     }
   }
 
-  async function saveJson(token, msg) {
+  // डाउनलोड फंक्शन
+  async function startDownload(url, fileName, btnId) {
+    const btn = document.getElementById(btnId);
+    const oldText = btn ? btn.innerText : "Download";
+    if (btn) { btn.innerText = "Wait..."; btn.disabled = true; }
+
+    try {
+      const tk = localStorage.getItem('my_gh_token');
+      const headers = tk ? { "Authorization": "token " + tk, "Accept": "application/vnd.github.v3.raw" } : {};
+      const apiFileUrl = API_BASE + "apps/" + encodeURIComponent(fileName);
+      
+      const res = await fetch(apiFileUrl, { headers });
+      if (res.ok) {
+        const blob = await res.blob();
+        const apkBlob = new Blob([blob], { type: "application/vnd.android.package-archive" });
+        const blobUrl = URL.createObjectURL(apkBlob);
+        
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      } else {
+        window.open(url, '_blank');
+      }
+    } catch (e) {
+      window.open(url, '_blank');
+    }
+
+    if (btn) { btn.innerText = oldText; btn.disabled = false; }
+  }
+
+  // APK से आइकॉन निकालने का फंक्शन
+  async function extractIconFromApk(file) {
+    try {
+      if (typeof JSZip === 'undefined') return null;
+      const zip = await JSZip.loadAsync(file);
+      const candidates = [];
+
+      zip.forEach((path, entry) => {
+        const lower = path.toLowerCase();
+        if (!entry.dir && lower.startsWith('res/') && (lower.endsWith('.png') || lower.endsWith('.webp')) && !lower.endsWith('.9.png')) {
+          const size = entry._data ? entry._data.uncompressedSize : 0;
+          if (size > 1500 && size < 500000) {
+            candidates.push({ entry, size, ext: lower.endsWith('.webp') ? 'webp' : 'png' });
+          }
+        }
+      });
+
+      candidates.sort((a, b) => b.size - a.size);
+
+      for (let i = 0; i < Math.min(candidates.length, 25); i++) {
+        const item = candidates[i];
+        const base64 = await item.entry.async("base64");
+        const isSquareIcon = await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = img.width / img.height;
+            resolve(img.width >= 72 && ratio > 0.92 && ratio < 1.08);
+          };
+          img.onerror = () => resolve(false);
+          img.src = "data:image/" + item.ext + ";base64," + base64;
+        });
+
+        if (isSquareIcon) {
+          return { base64, ext: item.ext };
+        }
+      }
+    } catch (e) {
+      console.log("Icon extract error:", e);
+    }
+    return null;
+  }
+
+  async function uploadToGithub(path, base64Content, tk, msg) {
+    const url = API_BASE + path;
     let sha = null;
-    const check = await fetch(API_URL + DATA_FILE + "?ref=" + BRANCH, {
-      headers: { "Authorization": "token " + token }
-    });
-    if (check.ok) {
-      const j = await check.json();
-      sha = j.sha;
+    const checkRes = await fetch(url, { headers: { Authorization: "token " + tk } });
+    if (checkRes.ok) {
+      const existing = await checkRes.json();
+      sha = existing.sha;
     }
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(appsData, null, 2))));
-    const body = { message: msg, content: content, branch: BRANCH };
-    if (sha) body.sha = sha;
+    const bodyData = { message: msg, content: base64Content };
+    if (sha) bodyData.sha = sha;
 
-    const put = await fetch(API_URL + DATA_FILE, {
+    return await fetch(url, {
       method: "PUT",
-      headers: { "Authorization": "token " + token, "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    if (!put.ok) throw new Error("Failed to update apps.json");
-  }
-
-  function fileToBase64(file) {
-    return new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = () => res(r.result.split(",")[1]);
-      r.onerror = rej;
-      r.readAsDataURL(file);
+      headers: {
+        "Authorization": "token " + tk,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(bodyData)
     });
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":">",'"':"&quot;","'":"&#39;" }[m]));
+  async function uploadApk() {
+    const tk = localStorage.getItem('my_gh_token');
+    if (!tk) return showMsg("पहले ऊपर बॉक्स में Token डालकर Sync करें!", "red");
+
+    const nameInput = document.getElementById('appName').value.trim();
+    const fileInput = document.getElementById('apkFile').files[0];
+
+    if (!nameInput || !fileInput) {
+      return showMsg("ऐप का नाम और APK फाइल दोनों चुनें!", "red");
+    }
+
+    const btn = document.getElementById('upBtn');
+    btn.disabled = true;
+    showMsg("APK से आइकॉन निकाला जा रहा है...", "#0d3680");
+
+    const cleanBase = nameInput.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const apkFileName = cleanBase + ".apk";
+
+    const iconData = await extractIconFromApk(fileInput);
+    if (iconData) {
+      showMsg("आइकॉन मिल गया! सेव हो रहा है...", "#0d3680");
+      const iconFileName = cleanBase + "." + iconData.ext;
+      await uploadToGithub("apps/" + iconFileName, iconData.base64, tk, "Upload icon " + iconFileName);
+    } else {
+      showMsg("आइकॉन नहीं मिला, सीधे APK अपलोड हो रही है...", "#0d3680");
+    }
+
+    const reader = new FileReader();
+    reader.onload = async function() {
+      const apkBase64 = reader.result.split(',')[1];
+      try {
+        const uploadRes = await uploadToGithub("apps/" + apkFileName, apkBase64, tk, "Upload " + apkFileName);
+        if (uploadRes.ok) {
+          showMsg("सफलतापूर्वक अपलोड हो गया!", "green");
+          document.getElementById('appName').value = '';
+          document.getElementById('apkFile').value = '';
+          await loadApps(false);
+        } else {
+          const errData = await uploadRes.json();
+          showMsg("फेल: " + (errData.message || "Token चेक करें"), "red");
+        }
+      } catch (e) {
+        showMsg("नेटवर्क या फाइल साइज की समस्या (Max 25MB)।", "red");
+      }
+      btn.disabled = false;
+    };
+
+    reader.readAsDataURL(fileInput);
   }
 
-  loadStoreLogo();
-  loadApps();
+  window.onload = () => loadApps(false);
 </script>
 </body>
 </html>
+
