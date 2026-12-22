@@ -320,40 +320,32 @@
       showMsg("मिटाने में समस्या आई!", "red");
     }
   }
-
-  // डाउनलोड फंक्शन
-  async function startDownload(url, fileName, btnId) {
+  // सीधा और तेज़ डाउनलोड फंक्शन (Public Repo के लिए)
+  function startDownload(url, fileName, btnId) {
     const btn = document.getElementById(btnId);
-    const oldText = btn ? btn.innerText : "Download";
-    if (btn) { btn.innerText = "Wait..."; btn.disabled = true; }
-
-    try {
-      const tk = localStorage.getItem('my_gh_token');
-      const headers = tk ? { "Authorization": "token " + tk, "Accept": "application/vnd.github.v3.raw" } : {};
-      const apiFileUrl = API_BASE + "apps/" + encodeURIComponent(fileName);
-      
-      const res = await fetch(apiFileUrl, { headers });
-      if (res.ok) {
-        const blob = await res.blob();
-        const apkBlob = new Blob([blob], { type: "application/vnd.android.package-archive" });
-        const blobUrl = URL.createObjectURL(apkBlob);
-        
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-      } else {
-        window.open(url, '_blank');
-      }
-    } catch (e) {
-      window.open(url, '_blank');
+    if (btn) {
+      btn.innerText = "Starting...";
+      btn.disabled = true;
     }
 
-    if (btn) { btn.innerText = oldText; btn.disabled = false; }
+    const directRawUrl = RAW_BASE + "apps/" + encodeURIComponent(fileName);
+
+    const a = document.createElement('a');
+    a.href = directRawUrl;
+    a.setAttribute('download', fileName);
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(() => {
+      if (btn) {
+        btn.innerText = "Download";
+        btn.disabled = false;
+      }
+    }, 2000);
   }
+
 
   // APK से आइकॉन निकालने का फंक्शन
   async function extractIconFromApk(file) {
